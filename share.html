@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Share Location - WhistleStop</title>
+
+    <link rel="manifest" href="/manifest.json">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@900&family=Lora:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-dark: #0D0D0D; --bg-cream: #E7D8C9; --text-red: #721818;
+            --text-cream: #E7D8C9; --text-dark: #0D0D0D; --text-secondary: #4a3f3a;
+            --bg-color: var(--bg-cream); --card-color: var(--bg-dark);
+            --text-primary: var(--text-dark); --text-on-dark: var(--text-cream);
+            --border-color: var(--text-red); --accent-color: var(--text-red);
+        }
+        body {
+            font-family: 'Lora', serif; background-color: var(--bg-color);
+            color: var(--text-primary); -webkit-tap-highlight-color: transparent;
+        }
+        header.app-header { padding-bottom: 0; border-bottom: none; }
+        
+        /* Nav Bar CSS */
+        nav.main-nav a {
+            font-family: 'Playfair Display', serif;
+            font-size: 1rem; /* Mobile */
+            text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-cream);
+            opacity: 0.7; transition: opacity 0.2s;
+            border-bottom: 2px solid transparent; padding-bottom: 4px;
+            flex-shrink: 0;
+        }
+        @media (min-width: 768px) {
+            nav.main-nav a {
+                font-size: 1.125rem; /* Desktop */
+            }
+        }
+        nav.main-nav a:hover { opacity: 1; }
+        nav.main-nav a.active { color: var(--text-red); opacity: 1; border-bottom-color: var(--text-red); }
+        
+        /* Card & Form CSS */
+        .card {
+            background-color: var(--card-color); color: var(--text-on-dark);
+            border-radius: 1.25rem; padding: 2rem;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-color);
+        }
+        .card h2 { font-family: 'Playfair Display', serif; }
+        .form-select {
+            width: 100%; padding: 0.85rem 1rem; border-radius: 0.75rem;
+            border: 1px solid var(--border-color); background-color: #2b2b2b;
+            color: var(--text-on-dark); transition: all 0.2s;
+            -webkit-appearance: none; -moz-appearance: none; appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%23E7D8C9' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3E%3C/svg%3E");
+            background-position: right 0.5rem center;
+            background-repeat: no-repeat;
+            background-size: 1.5em 1.5em;
+        }
+        .form-select:focus {
+            outline: none; border-color: var(--accent-color);
+            box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-color) 25%, transparent);
+        }
+        
+        /* Button & Status CSS */
+        .btn-timer {
+            width: 100%; font-size: 1.125rem; font-weight: 700;
+            padding: 0.75rem; border-radius: 0.5rem; transition: all 0.2s;
+            display: flex; align-items: center; justify-content: center;
+            gap: 0.5rem; border: none; cursor: pointer;
+        }
+        #btn-start-share { background-color: var(--accent-color); color: var(--text-on-dark); }
+        #btn-cancel-share { background-color: #444; color: var(--text-on-dark); display: none; }
+        .timer-status {
+            font-size: 1.125rem; opacity: 0.9; text-align: center;
+            font-weight: 700; margin-top: 0.75rem; height: 1.5rem;
+        }
+        
+        /* Back Button */
+        .btn-back {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            font-size: 1rem; font-weight: 700; padding: 0.5rem 1rem;
+            border-radius: 0.5rem; background-color: #2b2b2b;
+            color: var(--text-on-dark); opacity: 0.8;
+            transition: all 0.2s; text-decoration: none;
+            margin-bottom: 1.5rem;
+        }
+        .btn-back:hover { opacity: 1; }
+        
+        footer {
+            background-color: var(--card-color);
+            border-top: 1px solid var(--border-color);
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <header class="relative overflow-hidden app-header website-header" style="background-color: var(--bg-dark);">
+        
+        <nav class="main-nav relative z-10 max-w-5xl mx-auto p-4 flex justify-start md:justify-center gap-6 md:gap-10 overflow-x-auto">
+            <a href="app-main.html" class="active">Home</a> <a href="features.html">Features</a>
+            <a href="about.html">About</a>
+            <a href="helplines.html">Helplines</a>
+            <a href="app.html">App</a>
+            <a href="login.html" id="nav-auth-link">Login</a>
+        </nav>
+        
+        <div class="relative z-10 flex flex-col items-center justify-center text-center pt-4 pb-16 md:pt-6 md:pb-20 px-4">
+            <h1 class="font-display text-4xl md:text-7xl" style="color: var(--text-cream);">
+                WHISTLE<span style="color: var(--text-red);">STOP</span>
+            </h1>
+        </div>
+        
+        <div class="absolute bottom-0 left-0 w-full" style="transform: translateY(1px);">
+            <svg viewBox="0 0 1440 120" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+                <path d="M1440 51.164C1388.7 -3.22 1319.4 -3.614 1272 10.06C1195.8 31.812 1152.6 74.52 1077 88.62C989.032 104.918 933.882 74.346 852 62.012C770.118 49.678 717.062 74.346 648 88.62C578.938 102.894 501.12 95.276 432 68.14C362.88 41.004 292.002 41.004 216 68.14C139.998 95.276 67.89 104.918 0 88.62V120H1440V51.164Z" 
+                      fill="#620808"/>
+            </svg>
+        </div>
+    </header>
+
+    <main class="flex-grow" style="padding-top: 5rem;"> 
+        <div class="max-w-5xl mx-auto p-4 md:p-8">
+            <div class="max-w-md mx-auto">
+                <a href="app-main.html" class="btn-back">
+                    <i class="fa-solid fa-chevron-left"></i>
+                    Back to Home
+                </a>
+                
+                <div class="card">
+                    <h2 class="text-2xl font-bold mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-person-walking-line-arrow-right" style="color: var(--accent-color);"></i>
+                        Share My Location
+                    </h2>
+                    <p class="text-base opacity-80 mb-4">
+                        Share your live location with trusted contacts for a set duration. They'll get a private link to track your movements in real-time.
+                    </p>
+                    <div class="space-y-3">
+                        <select id="share-duration" class="form-select">
+                            <option value="15">For 15 Minutes</option>
+                            <option value="30">For 30 Minutes</option>
+                            <option value="60">For 1 Hour</option>
+                            <option value="180">For 3 Hours</option>
+                        </select>
+                        <button id="btn-start-share" class="btn-timer">
+                            <i class="fa-solid fa-play"></i>
+                            Start Sharing
+                        </button>
+                        <button id="btn-cancel-share" class="btn-timer" style="display: none;">
+                            <i class="fa-solid fa-stop"></i>
+                            Stop Sharing
+                        </button>
+                        <div id="share-status" class="timer-status"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <footer class="w-full mt-16 py-8">
+        <div class="max-w-5xl mx-auto px-4 md:px-8 text-center">
+            <p class="text-base font-semibold mb-2" style="color: var(--text-on-dark);">
+                WhistleStop Emergency Alert System
+            </p>
+            <p class="text-sm" style="color: var(--text-on-dark); opacity: 0.7;">
+                 A Design Capstone Project 
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        const BACKEND_URL = 'https://pratirupa.pythonanywhere.com';
+        const token = localStorage.getItem('whistlestop_token');
+
+        // --- DOM Elements ---
+        const shareDuration = document.getElementById('share-duration');
+        const btnStartShare = document.getElementById('btn-start-share');
+        const btnCancelShare = document.getElementById('btn-cancel-share');
+        const shareStatus = document.getElementById('share-status');
+        
+        // --- State Variables ---
+        let liveShareToken = null;
+        let locationWatcherId = null;
+        let userLocation = null; // We need to get the location first
+
+        // --- Live Share Logic (Moved from app-main.html) ---
+        
+        function setLiveShareUIActive(isActive) {
+            if (isActive) {
+                btnStartShare.style.display = 'none';
+                btnCancelShare.style.display = 'flex';
+                shareDuration.disabled = true;
+            } else {
+                btnStartShare.style.display = 'flex';
+                btnCancelShare.style.display = 'none';
+                shareDuration.disabled = false;
+            }
+        }
+
+        async function startLiveShare() {
+            if (!userLocation) {
+                shareStatus.textContent = "Getting your location first...";
+                // Try to get location again
+                getLocation();
+                return;
+            }
+            if (locationWatcherId) {
+                navigator.geolocation.clearWatch(locationWatcherId);
+            }
+
+            shareStatus.textContent = 'Notifying contacts...';
+            const duration = shareDuration.value;
+
+            try {
+                const response = await fetch(`${BACKEND_URL}/start_live_share`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({
+                        duration: duration,
+                        latitude: userLocation.latitude,
+                        longitude: userLocation.longitude
+                    })
+                });
+                const data = await response.json();
+                if (!data.share_token) throw new Error(data.message);
+
+                liveShareToken = data.share_token;
+                shareStatus.textContent = 'Live share started!';
+                setLiveShareUIActive(true);
+
+                // Start the watcher
+                locationWatcherId = navigator.geolocation.watchPosition(
+                    updateLocationOnServer, 
+                    handleLocationError, 
+                    { enableHighAccuracy: true }
+                );
+
+            } catch (err) {
+                shareStatus.textContent = err.message;
+            }
+        }
+
+        function updateLocationOnServer(position) {
+            const newLocation = {
+                latitude: position.coords.latitude,
+                longitude: position.coords.longitude
+            };
+            console.log('Location updated, sending to server...');
+            
+            userLocation = newLocation; // Update global location
+            
+            if (!liveShareToken) return; // Share was already stopped
+
+            fetch(`${BACKEND_URL}/update_live_location`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                body: JSON.stringify({
+                    share_token: liveShareToken,
+                    latitude: newLocation.latitude,
+                    longitude: newLocation.longitude
+                })
+            });
+        }
+
+        function handleLocationError(error) {
+            console.error("Geolocation watch error:", error.message);
+            shareStatus.textContent = "Location tracking failed.";
+        }
+
+        async function stopLiveShare() {
+            if (locationWatcherId) {
+                navigator.geolocation.clearWatch(locationWatcherId);
+                locationWatcherId = null;
+            }
+            
+            liveShareToken = null;
+            setLiveShareUIActive(false); // Update UI immediately
+
+            shareStatus.textContent = 'Notifying contacts...';
+
+            try {
+                const response = await fetch(`${BACKEND_URL}/stop_live_share`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (!response.ok) throw new Error('Failed to notify.');
+
+                shareStatus.textContent = 'Share stopped!';
+                
+            } catch (error) {
+                console.error("Failed to stop share:", error);
+                shareStatus.textContent = 'Error stopping share.';
+            }
+            
+            setTimeout(() => { 
+                shareStatus.textContent = '';
+            }, 3000);
+        }
+        
+        // --- Get User's Location on Page Load ---
+        function getLocation() {
+             if (!navigator.geolocation) {
+                 shareStatus.textContent = "Geolocation is not supported.";
+                 return;
+             }
+             shareStatus.textContent = "Finding your location...";
+             navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    userLocation = {
+                        latitude: position.coords.latitude,
+                        longitude: position.coords.longitude
+                    };
+                    shareStatus.textContent = ""; // Ready
+                },
+                () => {
+                    shareStatus.textContent = "Could not get location.";
+                },
+                { enableHighAccuracy: true }
+            );
+         }
+        
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!token) {
+                window.location.href = '/login.html';
+                return;
+            }
+
+            // Update Nav Bar
+            const navAuthLink = document.getElementById('nav-auth-link');
+            if (navAuthLink) {
+                navAuthLink.textContent = 'Profile';
+                navAuthLink.href = '/profile.html';
+            }
+            
+            // Get location as soon as page loads
+            getLocation();
+            
+            // Attach listeners
+            btnStartShare.addEventListener('click', startLiveShare);
+            btnCancelShare.addEventListener('click', stopLiveShare);
+        });
+    </script>
+</body>
+</html>

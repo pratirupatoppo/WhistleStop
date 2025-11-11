@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>History - WhistleStop</title>
+
+    <link rel="manifest" href="/manifest.json">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@900&family=Lora:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-dark: #0D0D0D; --bg-cream: #E7D8C9; --text-red: #721818;
+            --text-cream: #E7D8C9; --text-dark: #0D0D0D; --text-secondary: #4a3f3a;
+            --bg-color: var(--bg-cream); --card-color: var(--bg-dark);
+            --text-primary: var(--text-dark); --text-on-dark: var(--text-cream);
+            --border-color: var(--text-red); --accent-color: var(--text-red);
+        }
+        body {
+            font-family: 'Lora', serif; background-color: var(--bg-color);
+            color: var(--text-primary); -webkit-tap-highlight-color: transparent;
+        }
+        header.app-header { padding-bottom: 0; border-bottom: none; }
+        nav.main-nav a {
+            font-family: 'Playfair Display', serif; font-size: 1.125rem;
+            text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-cream);
+            opacity: 0.7; transition: opacity 0.2s;
+            border-bottom: 2px solid transparent; padding-bottom: 4px;
+        }
+        nav.main-nav a:hover { opacity: 1; }
+        nav.main-nav a.active { color: var(--text-red); opacity: 1; border-bottom-color: var(--text-red); }
+        .card {
+            background-color: var(--card-color); color: var(--text-on-dark);
+            border-radius: 1.25rem; padding: 2rem;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-color);
+        }
+        .history-item {
+            background-color: #2b2b2b;
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .btn-map {
+            background-color: var(--accent-color);
+            color: var(--text-on-dark);
+            font-family: 'Lora', serif;
+            font-size: 0.875rem;
+            font-weight: 700;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .btn-map:hover { opacity: 0.8; }
+        footer {
+            background-color: var(--card-color);
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* --- ADDED FOR PWA BACK BUTTON --- */
+        .btn-back {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            font-size: 1rem; font-weight: 700; padding: 0.5rem 1rem;
+            border-radius: 0.5rem; background-color: #2b2b2b;
+            color: var(--text-on-dark); opacity: 0.8;
+            transition: all 0.2s; text-decoration: none;
+            margin-bottom: 1.5rem;
+        }
+        .btn-back:hover { opacity: 1; }
+        /* --- END OF ADDED CSS --- */
+
+
+        /* --- NEW PWA-ONLY LAYOUT STYLES --- */
+
+        /* This hides the new UI elements on the website */
+        .pwa-header, .pwa-side-menu {
+            display: none;
+        }
+
+        /* This is the master switch: only show PWA UI in standalone mode */
+        @media all and (display-mode: standalone) {
+            /* 1. Hide Website UI */
+            .website-header, .website-footer {
+                display: none !important;
+            }
+            body {
+                padding-top: 60px; /* Space for top header */
+            }
+            main {
+                padding-top: 1.5rem !important; /* Override original padding */
+            }
+
+            /* 2. Show PWA UI */
+            .pwa-header {
+                display: flex;
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background-color: var(--bg-dark);
+                color: var(--text-cream);
+                z-index: 1000;
+                height: 60px;
+                padding: 0 1rem;
+                align-items: center;
+                justify-content: space-between;
+                border-bottom: 1px solid var(--border-color);
+            }
+            .pwa-header-logo {
+                font-family: 'Playfair Display', serif;
+                font-size: 1.5rem;
+                font-weight: 900;
+            }
+            .pwa-menu-btn {
+                font-size: 1.5rem;
+                color: var(--text-cream);
+                background: none;
+                border: none;
+                cursor: pointer;
+            }
+
+            /* 3. PWA Side Menu (Hidden by default) */
+            .pwa-side-menu {
+                display: block;
+                position: fixed;
+                top: 0;
+                right: -300px; /* Start off-screen */
+                width: 280px;
+                height: 100%;
+                background-color: #1a1a1a;
+                z-index: 2000;
+                transition: transform 0.3s ease-out;
+                color: var(--text-cream);
+                /* padding: 70px 0 2rem 0; <-- REMOVED PADDING */
+                border-left: 1px solid var(--border-color);
+            }
+            /* --- NEW: PWA Menu Header --- */
+            .pwa-menu-header {
+                position: absolute;
+                top: 0; left: 0;
+                width: 100%;
+                height: 60px;
+                display: flex;
+                align-items: center;
+                padding: 0 1.5rem;
+                font-family: 'Playfair Display', serif;
+                font-size: 1.5rem;
+                font-weight: 900;
+                background-color: var(--bg-cream);
+                color: var(--text-dark);
+                border-bottom: 1px solid var(--border-color);
+            }
+            .pwa-side-menu-nav {
+                padding-top: 70px; /* Make space for header */
+            }
+            /* --- END NEW --- */
+            .pwa-side-menu.is-open {
+                transform: translateX(-300px);
+            }
+            .pwa-side-menu-nav {
+                display: flex;
+                flex-direction: column;
+            }
+            .pwa-side-menu-nav a {
+                font-family: 'Lora', serif;
+                font-size: 1.25rem;
+                font-weight: 700;
+                color: var(--text-cream);
+                opacity: 0.8;
+                text-decoration: none;
+                padding: 1rem 1.5rem;
+                transition: all 0.2s;
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+            }
+            .pwa-side-menu-nav a:hover {
+                opacity: 1;
+                background-color: var(--accent-color);
+            }
+            .pwa-side-menu-nav a i {
+                width: 24px; /* Align icons */
+            }
+            #pwa-menu-overlay {
+                display: none;
+                position: fixed;
+                top: 0; left: 0; width: 100%; height: 100%;
+                background-color: rgba(0,0,0,0.5);
+                z-index: 1999;
+            }
+            #pwa-menu-overlay.is-open {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <header class="relative overflow-hidden app-header website-header" style="background-color: var(--bg-dark);">
+
+        <nav class="main-nav relative z-10 max-w-5xl mx-auto p-4 flex justify-center gap-6 md:gap-10">
+            <a href="app-main.html">Home</a>
+            <a href="features.html">Features</a>
+            <a href="about.html">About</a>
+            <a href="helplines.html">Helplines</a>
+            <a href="app.html">App</a>
+            <a href="login.html" id="nav-auth-link">Login</a>
+        </nav>
+
+        <div class="relative z-10 flex flex-col items-center justify-center text-center pt-4 pb-16 md:pt-6 md:pb-20 px-4">
+            <h1 class="font-display text-6xl md:text-8xl" style="color: var(--text-cream);">
+                WHISTLE<span style="color: var(--text-red);">STOP</span>
+            </h1>
+        </div>
+
+        <div class="absolute bottom-0 left-0 w-full" style="transform: translateY(1px);">
+            <svg viewBox="0 0 1440 120" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+                <path d="M1440 51.164C1388.7 -3.22 1319.4 -3.614 1272 10.06C1195.8 31.812 1152.6 74.52 1077 88.62C989.032 104.918 933.882 74.346 852 62.012C770.118 49.678 717.062 74.346 648 88.62C578.938 102.894 501.12 95.276 432 68.14C362.88 41.004 292.002 41.004 216 68.14C139.998 95.276 67.89 104.918 0 88.62V120H1440V51.164Z"
+                      fill="#620808"/>
+            </svg>
+        </div>
+    </header>
+    <header class="pwa-header">
+        <div class="pwa-header-logo">
+            WHISTLE<span style="color: var(--text-red);">STOP</span>
+        </div>
+        <button id="pwa-menu-btn" class="pwa-menu-btn">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+    </header>
+
+    <div id="pwa-menu-overlay"></div>
+    <nav id="pwa-side-menu" class="pwa-side-menu">
+        <div class="pwa-menu-header">
+            Menu
+        </div>
+        <div class="pwa-side-menu-nav">
+            <a href="profile.html"><i class="fa-solid fa-user"></i> Profile</a>
+            <a href="friends.html"><i class="fa-solid fa-users"></i> Friends</a>
+            <a href="history.html"><i class="fa-solid fa-clock-rotate-left"></i> History</a>
+            <a href="features.html"><i class="fa-solid fa-star"></i> Features</a>
+            <a href="about.html"><i class="fa-solid fa-circle-info"></i> About</a>
+        </div>
+    </nav>
+
+    <main class="flex-grow" style="padding-top: 5rem;">
+        <div class="max-w-5xl mx-auto p-4 md:p-8">
+            <div class="max-w-lg mx-auto">
+                <a href="app-main.html" id="pwa-back-button" class="btn-back" style="display: none;">
+                    <i class="fa-solid fa-chevron-left"></i>
+                    Back to Home
+                </a>
+                <div class="card">
+                    <h2 class="text-3xl font-bold mb-6 text-center font-display" style="font-family: 'Playfair Display', serif;">SOS History</h2>
+                    <div id="history-list" class="space-y-4 max-h-96 overflow-y-auto">
+                        </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="w-full mt-16 py-8">
+        <div class="max-w-5xl mx-auto px-4 md:px-8 text-center">
+            <p class="text-base font-semibold mb-2" style="color: var(--text-on-dark);">
+                WhistleStop Emergency Alert System
+            </p>
+            <p class="text-sm" style="color: var(--text-on-dark); opacity: 0.7;">
+                 A Design Capstone Project
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        const BACKEND_URL = 'https://pratirupa.pythonanywhere.com';
+        const token = localStorage.getItem('whistlestop_token');
+        const historyList = document.getElementById('history-list');
+
+        async function fetchHistory() {
+            if (!token) {
+                historyList.innerHTML = '<p class="text-center" style="color: var(--text-red);">Error: Not logged in.</p>';
+                return;
+            }
+            try {
+                const response = await fetch(`${BACKEND_URL}/get_history`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (response.status === 401) {
+                   localStorage.clear();
+                   window.location.href = '/login.html';
+                   return;
+                }
+                if (!response.ok) throw new Error('Failed to fetch history.');
+
+                const history = await response.json();
+
+                if (history.length === 0) {
+                    historyList.innerHTML = '<p class="text-center" style="color: var(--text-on-dark); opacity: 0.7;">No SOS alerts have been sent yet.</p>';
+                    return;
+                }
+
+                historyList.innerHTML = ''; // Clear loading/default text
+
+                history.forEach(item => {
+                    const historyElement = document.createElement('div');
+                    historyElement.className = 'history-item';
+
+                    // Format the date to be readable
+                    const date = new Date(item.trigger_time);
+                    const formattedDate = date.toLocaleDateString('en-IN', {
+                        day: 'numeric', month: 'short', year: 'numeric',
+                        hour: 'numeric', minute: '2-digit', hour12: true
+                    });
+
+                    // Create Google Maps link
+                    const mapLink = `https://www.google.com/maps?q=${item.latitude},${item.longitude}`;
+
+                    historyElement.innerHTML = `
+                        <div>
+                            <p class="font-bold text-lg" style="color: var(--text-cream);">${formattedDate}</p>
+                            <p class="text-sm" style="color: var(--text-on-dark); opacity: 0.7;">
+                                Lat: ${item.latitude}, Lon: ${item.longitude}
+                            </p>
+                        </div>
+                        <a href="${mapLink}" target="_blank" class="btn-map">
+                            View Map
+                        </a>
+                    `;
+                    historyList.appendChild(historyElement);
+                });
+
+            } catch (error) {
+                console.error("Error fetching history:", error);
+                historyList.innerHTML = `<p class="text-center" style="color: var(--text-red);">${error.message}</p>`;
+            }
+        }
+
+        // Fetch history on page load
+        fetchHistory();
+    </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const token = localStorage.getItem('whistlestop_token');
+            const navAuthLink = document.getElementById('nav-auth-link');
+            const navHomeLink = document.querySelector('nav.main-nav a[href="app-main.html"]');
+
+            if (!token) {
+                window.location.href = '/login.html';
+                return;
+            }
+
+            if (navAuthLink) {
+                navAuthLink.textContent = 'Profile';
+                navAuthLink.href = '/profile.html';
+            }
+
+            if (window.matchMedia('(display-mode: standalone)').matches) {
+                const appNavLink = document.querySelector('nav.main-nav a[href="app.html"]');
+                if (appNavLink) {
+                    appNavLink.style.display = 'none';
+                }
+
+                // --- *** ADDED THIS SECTION *** ---
+                // 1. Show the PWA back button
+                const backBtn = document.getElementById('pwa-back-button');
+                if (backBtn) {
+                    backBtn.style.display = 'inline-flex';
+                }
+
+                // 2. Add menu toggle logic
+                const menuBtn = document.getElementById('pwa-menu-btn');
+                const sideMenu = document.getElementById('pwa-side-menu');
+                const menuOverlay = document.getElementById('pwa-menu-overlay');
+
+                const toggleMenu = () => {
+                    if (sideMenu) sideMenu.classList.toggle('is-open');
+                    if (menuOverlay) menuOverlay.classList.toggle('is-open');
+                };
+                if(menuBtn) menuBtn.addEventListener('click', toggleMenu);
+                if(menuOverlay) menuOverlay.addEventListener('click', toggleMenu);
+                // --- *** END OF ADDED SECTION *** ---
+            }
+        });
+    </script>
+
+</body>
+</html>

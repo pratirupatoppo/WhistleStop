@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - WhistleStop</title>
+    <link rel="manifest" href="/manifest.json">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@900&family=Lora:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0D0D0D; --bg-cream: #E7D8C9; --text-red: #721818;
+            --text-cream: #E7D8C9; --text-dark: #0D0D0D; --border-color: var(--text-red);
+            --accent-color: var(--text-red); --card-color: var(--bg-dark);
+            --text-on-dark: var(--text-cream); --bg-color: var(--bg-cream);
+        }
+        body { font-family: 'Lora', serif; background-color: var(--bg-color); }
+        header.app-header { padding-bottom: 0; border-bottom: none; }
+        
+        /* MODIFICATION #1 (CSS):
+          - Changed 'font-size' to 1rem (smaller) for mobile.
+          - Added 'flex-shrink: 0' to stop links from squishing.
+        */
+        nav.main-nav a {
+            font-family: 'Playfair Display', serif;
+            font-size: 1rem; /* Was 1.125rem */
+            text-transform: uppercase;
+            letter-spacing: 0.1em; color: var(--text-cream); opacity: 0.7;
+            transition: opacity 0.2s; border-bottom: 2px solid transparent; padding-bottom: 4px;
+            flex-shrink: 0; /* Prevents links from shrinking */
+        }
+        
+        /* NEW MEDIA QUERY: Restores original font size on desktop */
+        @media (min-width: 768px) { /* 768px is Tailwind's 'md' breakpoint */
+            nav.main-nav a {
+                font-size: 1.125rem; /* Original size */
+            }
+        }
+        
+        nav.main-nav a:hover { opacity: 1; }
+        nav.main-nav a.active { color: var(--text-red); opacity: 1; border-bottom-color: var(--text-red); }
+        .card {
+            background-color: var(--card-color); color: var(--text-on-dark);
+            border-radius: 1.25rem; padding: 2rem;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-color);
+        }
+        .profile-icon-wrapper {
+            width: 80px; height: 80px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            overflow: hidden; 
+            background: linear-gradient(145deg, var(--accent-color), #a03c3c);
+        }
+        #profile-img {
+            width: 100%; height: 100%; object-fit: cover;
+            display: none; 
+        }
+        #profile-initials {
+            color: var(--text-on-dark); font-family: 'Playfair Display', serif;
+            font-size: 2.5rem; font-weight: 900;
+            display: flex; 
+        }
+        .grid-button {
+            background-color: #2b2b2b; border: 1px solid var(--border-color);
+            border-radius: 0.75rem; padding: 1.5rem 1rem;
+            display: flex; flex-direction: column; align-items: center;
+            justify-content: center; text-decoration: none;
+            color: var(--text-on-dark); opacity: 0.9;
+            font-weight: 700; transition: all 0.2s;
+        }
+        .grid-button:hover { opacity: 1; transform: translateY(-3px); }
+        .grid-button i { font-size: 1.75rem; color: var(--text-cream); margin-bottom: 0.75rem; }
+        .btn-back {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            font-size: 1rem; font-weight: 700; padding: 0.5rem 1rem;
+            border-radius: 0.5rem; background-color: #2b2b2b;
+            color: var(--text-on-dark); opacity: 0.8;
+            transition: all 0.2s; text-decoration: none;
+            margin-bottom: 1.5rem;
+        }
+        .btn-back:hover { opacity: 1; }
+        
+        .btn-edit {
+            color: var(--text-on-dark);
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+        .btn-edit:hover {
+            opacity: 1;
+        }
+
+        .pwa-header, .pwa-side-menu {
+            display: none;
+        }
+        @media all and (display-mode: standalone) {
+            .website-header, .website-footer {
+                display: none !important;
+            }
+            body {
+                padding-top: 60px;
+            }
+            main {
+                padding-top: 1.5rem !important;
+            }
+            .pwa-header {
+                display: flex;
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background-color: var(--bg-dark);
+                color: var(--text-cream);
+                z-index: 1000;
+                height: 60px;
+                padding: 0 1rem;
+                align-items: center;
+                justify-content: space-between;
+                border-bottom: 1px solid var(--border-color);
+            }
+            .pwa-header-logo {
+                font-family: 'Playfair Display', serif;
+                font-size: 1.5rem;
+                font-weight: 900;
+            }
+            .pwa-menu-btn {
+                font-size: 1.5rem;
+                color: var(--text-cream);
+                background: none;
+                border: none;
+                cursor: pointer;
+            }
+            .pwa-side-menu {
+                display: block;
+                position: fixed;
+                top: 0;
+                right: -300px;
+                width: 280px;
+                height: 100%;
+                background-color: #1a1a1a;
+                z-index: 2000;
+                transition: transform 0.3s ease-out;
+                color: var(--text-cream);
+                /* padding: 70px 0 2rem 0; <-- REMOVED PADDING */
+                border-left: 1px solid var(--border-color);
+            }
+            /* --- NEW: PWA Menu Header --- */
+            .pwa-menu-header {
+                position: absolute;
+                top: 0; left: 0;
+                width: 100%;
+                height: 60px;
+                display: flex;
+                align-items: center;
+                padding: 0 1.5rem;
+                font-family: 'Playfair Display', serif;
+                font-size: 1.5rem;
+                font-weight: 900;
+                background-color: var(--bg-cream);
+                color: var(--text-dark);
+                border-bottom: 1px solid var(--border-color);
+            }
+            .pwa-side-menu-nav {
+                padding-top: 70px; /* Make space for header */
+            }
+            /* --- END NEW --- */
+            .pwa-side-menu.is-open {
+                transform: translateX(-300px);
+            }
+            .pwa-side-menu-nav {
+                display: flex;
+                flex-direction: column;
+            }
+            .pwa-side-menu-nav a {
+                font-family: 'Lora', serif;
+                font-size: 1.25rem;
+                font-weight: 700;
+                color: var(--text-cream);
+                opacity: 0.8;
+                text-decoration: none;
+                padding: 1rem 1.5rem;
+                transition: all 0.2s;
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+            }
+            .pwa-side-menu-nav a:hover {
+                opacity: 1;
+                background-color: var(--accent-color);
+            }
+            .pwa-side-menu-nav a i {
+                width: 24px;
+            }
+            #pwa-menu-overlay {
+                display: none;
+                position: fixed;
+                top: 0; left: 0; width: 100%; height: 100%;
+                background-color: rgba(0,0,0,0.5);
+                z-index: 1999;
+            }
+            #pwa-menu-overlay.is-open {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <header class="relative overflow-hidden app-header website-header" style="background-color: var(--bg-dark);">
+        <nav class="main-nav relative z-10 max-w-5xl mx-auto p-4 flex justify-start md:justify-center gap-6 md:gap-10 overflow-x-auto">
+            <a href="app-main.html">Home</a> 
+            <a href="features.html">Features</a>
+            <a href="about.html">About</a>
+            <a href="helplines.html">Helplines</a>
+            <a href="app.html">App</a>
+            <a href="profile.html" class="active" id="nav-auth-link">Profile</a>
+        </nav>
+        <div class="relative z-10 flex flex-col items-center justify-center text-center pt-4 pb-16 md:pt-6 md:pb-20 px-4">
+            <h1 class="font-display text-4xl md:text-7xl" style="color: var(--text-cream);">
+                WHISTLE<span style="color: var(--text-red);">STOP</span>
+            </h1>
+        </div>
+        <div class="absolute bottom-0 left-0 w-full" style="transform: translateY(1px);">
+            <svg viewBox="0 0 1440 120" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+                <path d="M1440 51.164C1388.7 -3.22 1319.4 -3.614 1272 10.06C1195.8 31.812 1152.6 74.52 1077 88.62C989.032 104.918 933.882 74.346 852 62.012C770.118 49.678 717.062 74.346 648 88.62C578.938 102.894 501.12 95.276 432 68.14C362.88 41.004 292.002 41.004 216 68.14C139.998 95.276 67.89 104.918 0 88.62V120H1440V51.164Z" 
+                      fill="#620808"/>
+            </svg>
+        </div>
+    </header>
+    <header class="pwa-header">
+        <div class="pwa-header-logo">
+            WHISTLE<span style="color: var(--text-red);">STOP</span>
+        </div>
+        <button id="pwa-menu-btn" class="pwa-menu-btn">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+    </header>
+
+    <div id="pwa-menu-overlay"></div>
+    <nav id="pwa-side-menu" class="pwa-side-menu">
+        <div class="pwa-menu-header">
+            Menu
+        </div>
+        <div class="pwa-side-menu-nav">
+            <a href="profile.html"><i class="fa-solid fa-user"></i> Profile</a>
+            <a href="friends.html"><i class="fa-solid fa-users"></i> Friends</a>
+            <a href="history.html"><i class="fa-solid fa-clock-rotate-left"></i> History</a>
+            <a href="features.html"><i class="fa-solid fa-star"></i> Features</a>
+            <a href="about.html"><i class="fa-solid fa-circle-info"></i> About</a>
+        </div>
+    </nav>
+
+    <main class="flex-grow" style="padding-top: 5rem;"> 
+        <div class="max-w-5xl mx-auto p-4 md:p-8">
+            <div class="max-w-lg mx-auto">
+                <a href="app-main.html" id="pwa-back-button" class="btn-back" style="display: none;">
+                    <i class="fa-solid fa-chevron-left"></i>
+                    Back to Home
+                </a>
+                
+                <div class="card">
+                    <div class="flex items-center gap-4 mb-8"> <div class="profile-icon-wrapper">
+                            <img id="profile-img" src="" alt="Profile Photo">
+                            <div id="profile-initials">?</div>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-3">
+                                <h2 id="profile-name" class="text-2xl font-bold font-display" style="font-family: 'Playfair Display', serif;">Loading...</h2>
+                                <a href="edit-profile.html" class="btn-edit text-lg">
+                                    <i class="fa-solid fa-pen"></i>
+                                </a>
+                            </div>
+                            <p id="profile-phone" class="text-lg opacity-80">Loading...</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-4">
+                        <a href="friends.html" class="grid-button">
+                            <i class="fa-solid fa-users"></i>
+                            <span>Friends</span>
+                        </a>
+                       <a href="history.html" class="grid-button">
+                         <i class="fa-solid fa-clock-rotate-left"></i>
+                         <span>History</span>
+                    </a>
+                        <a href="helplines.html" class="grid-button">
+                            <i class="fa-solid fa-circle-info"></i>
+                            <span>Help</span>
+                        </a>
+                        <button id="btn-delete-account" class="grid-button">
+                            <i class="fa-solid fa-user-slash" style="color: var(--text-cream);"></i>
+                            <span style="color: var(--text-cream);">Delete Account</span>
+                        </button>
+                        <button id="btn-logout" class="grid-button">
+                            <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                            <span>Log Out</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const BACKEND_URL = 'https://pratirupa.pythonanywhere.com'; // Updated URL
+
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            const token = localStorage.getItem('whistlestop_token');
+            const userName = localStorage.getItem('whistlestop_user_name');
+            
+            if (!token) {
+                window.location.href = '/login.html';
+                return;
+            }
+
+            const navAuthLink = document.getElementById('nav-auth-link');
+            if (navAuthLink) {
+                navAuthLink.textContent = 'Profile';
+                navAuthLink.href = '/profile.html';
+                navAuthLink.classList.add('active');
+            }
+            
+            const profileImg = document.getElementById('profile-img');
+            const profileInitials = document.getElementById('profile-initials');
+            const profileName = document.getElementById('profile-name');
+            const profilePhone = document.getElementById('profile-phone');
+
+            async function fetchProfile() {
+                try {
+                    const response = await fetch(`${BACKEND_URL}/get_profile`, {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    const data = await response.json();
+                    if (!response.ok) throw new Error(data.message);
+
+                    profileName.textContent = data.name;
+                    profilePhone.textContent = data.phone;
+                    
+                    if (data.profile_photo_url) {
+                        profileImg.src = `${BACKEND_URL}/${data.profile_photo_url}`;
+                        profileImg.style.display = 'block';
+                        profileInitials.style.display = 'none';
+                    } else {
+                        profileInitials.textContent = data.name.charAt(0).toUpperCase();
+                        profileImg.style.display = 'none';
+                        profileInitials.style.display = 'flex';
+                    }
+
+                } catch (error) {
+                    console.error('Failed to fetch profile:', error);
+                    if (error.message.includes("Token")) {
+                         localStorage.removeItem('whistlestop_token');
+                         localStorage.removeItem('whistlestop_user_name');
+                         window.location.href = '/login.html';
+                    }
+                    profileName.textContent = 'Error loading profile';
+                    profilePhone.textContent = error.message;
+                }
+            }
+            fetchProfile();
+
+            // PWA Check
+            if (window.matchMedia('(display-mode: standalone)').matches) {
+                const appNavLink = document.querySelector('nav.main-nav a[href="app.html"]');
+                if (appNavLink) {
+                    appNavLink.style.display = 'none';
+                }
+                const backBtn = document.getElementById('pwa-back-button');
+                if (backBtn) {
+                    backBtn.style.display = 'inline-flex';
+                }
+                const menuBtn = document.getElementById('pwa-menu-btn');
+                const sideMenu = document.getElementById('pwa-side-menu');
+                const menuOverlay = document.getElementById('pwa-menu-overlay');
+                
+                const toggleMenu = () => {
+                    if (sideMenu) sideMenu.classList.toggle('is-open');
+                    if (menuOverlay) menuOverlay.classList.toggle('is-open');
+                };
+                if(menuBtn) menuBtn.addEventListener('click', toggleMenu);
+                if(menuOverlay) menuOverlay.addEventListener('click', toggleMenu);
+            }
+
+            // --- UPLOAD LOGIC REMOVED ---
+
+            // Delete Account Logic
+            const deleteButton = document.getElementById('btn-delete-account');
+            deleteButton.addEventListener('click', () => {
+                if (confirm("Are you sure you want to permanently delete your account? This action cannot be undone.")) {
+                    deleteUserAccount();
+                }
+            });
+
+            async function deleteUserAccount() {
+                try {
+                    const response = await fetch(`${BACKEND_URL}/delete_account`, {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${token}`
+                        }
+                    });
+
+                    const data = await response.json();
+                    if (!response.ok) throw new Error(data.message);
+                    
+                    alert('Your account has been successfully deleted.');
+                    localStorage.removeItem('whistlestop_token');
+                    localStorage.removeItem('whistlestop_user_name');
+                    
+                    if (window.matchMedia('(display-mode: standalone)').matches) {
+                        window.location.href = '/login.html';
+                    } else {
+                        window.location.href = '/index.html';
+                    }
+
+                } catch (error) {
+                    console.error('Failed to delete account:', error);
+                    alert(`Error: ${error.message}`);
+                }
+            }
+            
+            // Logout Logic
+            const logoutButton = document.getElementById('btn-logout');
+            logoutButton.addEventListener('click', () => {
+                localStorage.removeItem('whistlestop_token');
+                localStorage.removeItem('whistlestop_user_name');
+                
+                if (window.matchMedia('(display-mode: standalone)').matches) {
+                    window.location.href = '/login.html';
+                } else {
+                    window.location.href = '/index.html';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

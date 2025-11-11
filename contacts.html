@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trusted Contacts - WhistleStop</title>
+
+    <link rel="manifest" href="/manifest.json">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@900&family=Lora:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-dark: #0D0D0D; --bg-cream: #E7D8C9; --text-red: #721818;
+            --text-cream: #E7D8C9; --text-dark: #0D0D0D; --text-secondary: #4a3f3a;
+            --bg-color: var(--bg-cream); --card-color: var(--bg-dark);
+            --text-primary: var(--text-dark); --text-on-dark: var(--text-cream);
+            --border-color: var(--text-red); --accent-color: var(--text-red);
+        }
+        body {
+            font-family: 'Lora', serif; background-color: var(--bg-color);
+            color: var(--text-primary); -webkit-tap-highlight-color: transparent;
+        }
+        header.app-header { padding-bottom: 0; border-bottom: none; }
+        
+        /* Nav Bar CSS */
+        nav.main-nav a {
+            font-family: 'Playfair Display', serif;
+            font-size: 1rem; /* Mobile */
+            text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-cream);
+            opacity: 0.7; transition: opacity 0.2s;
+            border-bottom: 2px solid transparent; padding-bottom: 4px;
+            flex-shrink: 0;
+        }
+        @media (min-width: 768px) {
+            nav.main-nav a {
+                font-size: 1.125rem; /* Desktop */
+            }
+        }
+        nav.main-nav a:hover { opacity: 1; }
+        nav.main-nav a.active { color: var(--text-red); opacity: 1; border-bottom-color: var(--text-red); }
+        
+        /* Card & Form CSS */
+        .card {
+            background-color: var(--card-color); color: var(--text-on-dark);
+            border-radius: 1.25rem; padding: 2rem;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-color);
+        }
+        .card h2 { font-family: 'Playfair Display', serif; }
+        .form-input {
+            width: 100%; padding: 0.85rem 1rem; border-radius: 0.75rem;
+            border: 1px solid var(--border-color); background-color: #2b2b2b;
+            color: var(--text-on-dark); transition: all 0.2s;
+        }
+        .form-input:focus {
+            outline: none; border-color: var(--accent-color);
+            box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-color) 25%, transparent);
+        }
+        .contact-item { 
+            transition: all 0.3s; background-color: #2b2b2b !important;
+            border: 1px solid var(--border-color) !important; border-radius: 0.5rem;
+        }
+        .contact-item:hover { transform: translateY(-3px); }
+        .contact-item.deleting { opacity: 0; transform: translateX(20px); }
+        
+        /* Back Button */
+        .btn-back {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            font-size: 1rem; font-weight: 700; padding: 0.5rem 1rem;
+            border-radius: 0.5rem; background-color: #2b2b2b;
+            color: var(--text-on-dark); opacity: 0.8;
+            transition: all 0.2s; text-decoration: none;
+            margin-bottom: 1.5rem;
+        }
+        .btn-back:hover { opacity: 1; }
+        
+        footer {
+            background-color: var(--card-color);
+            border-top: 1px solid var(--border-color);
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <header class="relative overflow-hidden app-header website-header" style="background-color: var(--bg-dark);">
+        
+        <nav class="main-nav relative z-10 max-w-5xl mx-auto p-4 flex justify-start md:justify-center gap-6 md:gap-10 overflow-x-auto">
+            <a href="app-main.html" class="active">Home</a> <a href="features.html">Features</a>
+            <a href="about.html">About</a>
+            <a href="helplines.html">Helplines</a>
+            <a href="app.html">App</a>
+            <a href="login.html" id="nav-auth-link">Login</a>
+        </nav>
+        
+        <div class="relative z-10 flex flex-col items-center justify-center text-center pt-4 pb-16 md:pt-6 md:pb-20 px-4">
+            <h1 class="font-display text-4xl md:text-7xl" style="color: var(--text-cream);">
+                WHISTLE<span style="color: var(--text-red);">STOP</span>
+            </h1>
+        </div>
+        
+        <div class="absolute bottom-0 left-0 w-full" style="transform: translateY(1px);">
+            <svg viewBox="0 0 1440 120" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+                <path d="M1440 51.164C1388.7 -3.22 1319.4 -3.614 1272 10.06C1195.8 31.812 1152.6 74.52 1077 88.62C989.032 104.918 933.882 74.346 852 62.012C770.118 49.678 717.062 74.346 648 88.62C578.938 102.894 501.12 95.276 432 68.14C362.88 41.004 292.002 41.004 216 68.14C139.998 95.276 67.89 104.918 0 88.62V120H1440V51.164Z" 
+                      fill="#620808"/>
+            </svg>
+        </div>
+    </header>
+
+    <main class="flex-grow" style="padding-top: 5rem;"> 
+        <div class="max-w-5xl mx-auto p-4 md:p-8">
+            <div class="max-w-md mx-auto space-y-8">
+                <a href="app-main.html" class="btn-back">
+                    <i class="fa-solid fa-chevron-left"></i>
+                    Back to Home
+                </a>
+                
+                <div class="card">
+                    <h2 class="text-2xl font-bold mb-4">Add Trusted Contact</h2>
+                    <form id="contact-form" class="space-y-4">
+                        <input type="text" id="contact-name" name="contact-name" required class="form-input" placeholder="e.g., Pratirupa">
+                        <input type="tel" id="contact-phone" name="contact-phone" required class="form-input" placeholder="+919876543210">
+                        <button type="submit" class="w-full text-lg font-bold py-3 px-4 rounded-lg text-white transition hover:opacity-90" style="background-color: var(--accent-color);">
+                            Add Contact
+                        </button>
+                    </form>
+                    <div id="contact-form-status" class="mt-4 text-center h-5 font-medium"></div>
+                </div>
+                
+                <div class="card">
+                    <h2 class="text-2xl font-bold mb-4">Saved Contacts</h2>
+                    <div id="contacts-list" class="space-y-3 max-h-96 overflow-y-auto">
+                        </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <footer class="w-full mt-16 py-8">
+        <div class="max-w-5xl mx-auto px-4 md:px-8 text-center">
+            <p class="text-base font-semibold mb-2" style="color: var(--text-on-dark);">
+                WhistleStop Emergency Alert System
+            </p>
+            <p class="text-sm" style="color: var(--text-on-dark); opacity: 0.7;">
+                 A Design Capstone Project 
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        const BACKEND_URL = 'https://pratirupa.pythonanywhere.com';
+        const token = localStorage.getItem('whistlestop_token');
+
+        // --- DOM Elements ---
+        const contactForm = document.getElementById('contact-form');
+        const contactFormStatus = document.getElementById('contact-form-status');
+        const contactsList = document.getElementById('contacts-list');
+
+        // --- Logic (Moved from app-main.html) ---
+
+        async function fetchAndDisplayContacts() {
+            if (!token) {
+                contactsList.innerHTML = '<p class="text-center" style="color: var(--text-on-dark); opacity: 0.7;">Please log in to view contacts.</p>';
+                return;
+            }
+            try {
+                const response = await fetch(`${BACKEND_URL}/get_contacts`, { headers: { 'Authorization': `Bearer ${token}` } });
+                if (response.status === 401) { localStorage.clear(); window.location.href = '/login.html'; return; }
+                if (!response.ok) throw new Error('Failed to fetch contacts from server.');
+                
+                const contacts = await response.json();
+                
+                contactsList.innerHTML = ''; // Clear list
+                if (contacts.length === 0) {
+                    contactsList.innerHTML = '<p class="text-center" style="color: var(--text-on-dark); opacity: 0.7;">No contacts added yet.</p>';
+                    return;
+                }
+                contacts.forEach(contact => {
+                    const contactElement = document.createElement('div');
+                    contactElement.className = 'contact-item flex justify-between items-center p-3';
+                    contactElement.innerHTML = `<div><p class="font-semibold" style="color: var(--text-on-dark);">${contact.name}</p><p class="text-sm">${contact.phone}</p></div><button class="delete-btn text-gray-400 hover:text-red-500 transition"><i class="fa-solid fa-trash-can"></i></button>`; 
+                    contactElement.querySelector('.delete-btn').addEventListener('click', (e) => { e.stopPropagation(); deleteContact(contact.phone, contactElement); });
+                    contactsList.appendChild(contactElement);
+                });
+
+            } catch (error) { console.error("Error fetching contacts:", error); }
+        }
+
+        async function deleteContact(phone, element) {
+            element.classList.add('deleting');
+            await new Promise(resolve => setTimeout(resolve, 300));
+            try {
+                const response = await fetch(`${BACKEND_URL}/delete_contact`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({ phone })
+                });
+                if (!response.ok) throw new Error('Server error on delete');
+                await fetchAndDisplayContacts(); // Refresh list
+            } catch (error) { alert('Failed to delete contact.'); element.classList.remove('deleting'); }
+        }
+        
+        async function handleAddContact(event) {
+            event.preventDefault();
+            
+            if (!contactFormStatus) return;
+            contactFormStatus.innerHTML = '';
+            
+            if (!token) {
+                contactFormStatus.innerHTML = `<p style="color: var(--text-red);">Please log in to add contacts.</p>`;
+                setTimeout(() => { contactFormStatus.innerHTML = ''; }, 4000);
+                return;
+            }
+
+            const name = contactForm['contact-name'].value.trim();
+            const phone = contactForm['contact-phone'].value.trim();
+            const phoneDigits = phone.replace(/\D/g, "");
+
+            if (phoneDigits.length < 12 || phoneDigits.length > 12) {
+                contactFormStatus.innerHTML = `<p style="color: var(--text-red);">Please enter a valid phone number.</p>`;
+                setTimeout(() => { contactFormStatus.innerHTML = ''; }, 4000);
+                return;
+            }
+            try {
+                const response = await fetch(`${BACKEND_URL}/add_contact`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({ name, phone })
+                });
+                if (response.ok) {
+                    await fetchAndDisplayContacts(); // Refresh list
+                    contactForm.reset();
+                    confetti({ particleCount: 150, spread: 90, origin: { y: 0.6 } });
+                    contactFormStatus.innerHTML = `<p style="color: var(--text-on-dark); opacity: 0.8;">Contact added!</p>`;
+                    setTimeout(() => contactFormStatus.innerHTML = '', 3000);
+                    return;
+                }
+                let errorMessage = 'Failed to add contact.';
+                try {
+                    const result = await response.json();
+                    if (result.message) { errorMessage = result.message; }
+                    else if (response.status === 409) { errorMessage = 'This contact is already in your saved contacts.'; }
+                } catch (jsonError) { errorMessage = `Server error: ${response.statusText}`; }
+                throw new Error(errorMessage);
+            } catch (error) {
+                contactFormStatus.innerHTML = `<p style="color: var(--text-red);">${error.message}</p>`;
+                setTimeout(() => { contactFormStatus.innerHTML = ''; }, 4000);
+            }
+        }
+        
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!token) {
+                window.location.href = '/login.html';
+                return;
+            }
+
+            // Update Nav Bar
+            const navAuthLink = document.getElementById('nav-auth-link');
+            if (navAuthLink) {
+                navAuthLink.textContent = 'Profile';
+                navAuthLink.href = '/profile.html';
+            }
+            
+            // Attach listeners
+            contactForm.addEventListener('submit', handleAddContact);
+            
+            // Load contacts
+            fetchAndDisplayContacts();
+        });
+    </script>
+</body>
+</html>

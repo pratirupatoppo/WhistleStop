@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - WhistleStop</title>
+
+    <script>
+        // This script runs before the page loads
+        (function() {
+            const token = localStorage.getItem('whistlestop_token');
+            const isPWA = window.matchMedia('(display-mode: standalone)').matches;
+
+            if (token && isPWA) {
+                window.location.href = '/app-main.html';
+            }
+        })();
+    </script>
+    
+    <link rel="manifest" href="/manifest.json">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="manifest" href="/manifest.json">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@900&family=Lora:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0D0D0D; --bg-cream: #E7D8C9; --text-red: #721818;
+            --text-cream: #E7D8C9; --text-dark: #0D0D0D; --border-color: var(--text-red);
+            --accent-color: var(--text-red); --card-color: var(--bg-dark);
+            --text-on-dark: var(--text-cream); --bg-color: var(--bg-cream);
+        }
+        body { font-family: 'Lora', serif; background-color: var(--bg-color); }
+        .card {
+            background-color: var(--card-color); color: var(--text-on-dark);
+            border-radius: 1.25rem; padding: 2rem;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-color);
+        }
+        .form-input {
+            width: 100%; padding: 0.85rem 1rem; border-radius: 0.75rem;
+            border: 1px solid var(--border-color); background-color: #2b2b2b;
+            color: var(--text-on-dark); transition: all 0.2s;
+        }
+        .form-input:focus {
+            outline: none; border-color: var(--accent-color);
+            box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-color) 25%, transparent);
+        }
+        .btn-submit {
+            background-color: var(--accent-color); color: var(--text-on-dark);
+            font-family: 'Playfair Display', serif; font-size: 1.25rem; font-weight: 900;
+            padding: 0.85rem 1rem; border-radius: 0.5rem; text-transform: uppercase;
+            letter-spacing: 0.1em; transition: all 0.3s ease; border: none; cursor: pointer;
+        }
+        .btn-submit:hover { opacity: 0.9; transform: translateY(-2px); }
+        .toggle-link {
+            color: var(--accent-color); font-weight: 700; cursor: pointer;
+            text-decoration: underline;
+        }
+        .status-message {
+             text-align: center; min-height: 1.25rem; /* 20px */
+             font-size: 0.875rem; /* 14px */
+        }
+        .status-error { color: var(--text-red); }
+        .status-success { color: #2ECC71; } /* Green */
+
+        /* Hides the back button ONLY when in PWA mode */
+        @media all and (display-mode: standalone) {
+            #back-to-home {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen justify-center items-center p-4">
+
+    <div class="text-center mb-8">
+        <h1 class="font-display text-4xl md:text-7xl" style="font-family: 'Playfair Display', serif; color: var(--text-dark);">
+            WHISTLE<span style="color: var(--text-red);">STOP</span>
+        </h1>
+        <h2 class="text-xs md:text-base font-bold uppercase tracking-widest mt-2" style="color: var(--text-dark); opacity: 0.8;">
+            Your Personal Safety Net
+        </h2>
+    </div>
+
+    <div class="card w-full max-w-md">
+        
+        <form id="login-form" class="space-y-6">
+            <h2 class="text-2xl md:text-3xl font-bold text-center font-display" style="font-family: 'Playfair Display', serif;">Login</h2>
+            <div class="text-center opacity-80 -mt-2">
+                Welcome back. Access your safety net.
+            </div>
+            <div>
+                <label for="login-phone" class="block text-sm font-medium mb-2 opacity-80">Phone Number</label>
+                <input type="tel" id="login-phone" class="form-input" placeholder="+919876543210" required>
+            </div>
+            <div>
+                <label for="login-password" class="block text-sm font-medium mb-2 opacity-80">Password</label>
+                <input type="password" id="login-password" class="form-input" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;" required>
+            </div>
+            <button type="submit" class="btn-submit w-full">Login</button>
+            <div id="login-status" class="status-message status-error"></div>
+            <div class="text-center opacity-80">
+                New to WhistleStop? <span id="show-register" class="toggle-link">Create an account</span>
+            </div>
+        </form>
+
+        <form id="register-form" class="space-y-6" style="display: none;">
+            <h2 class="text-2xl md:text-3xl font-bold text-center font-display" style="font-family: 'Playfair Display', serif;">Sign Up</h2>
+            <div class="text-center opacity-80 -mt-2">
+                Create your account to get started.
+            </div>
+            <div>
+                <label for="register-name" class="block text-sm font-medium mb-2 opacity-80">Full Name</label>
+                <input type="text" id="register-name" class="form-input" placeholder="e.g., Pratirupa Toppo" required>
+            </div>
+            <div>
+                <label for="register-phone" class="block text-sm font-medium mb-2 opacity-80">Phone Number</label>
+                <input type="tel" id="register-phone" class="form-input" placeholder="+919876543210" required>
+            </div>
+            <div>
+                <label for="register-password" class="block text-sm font-medium mb-2 opacity-80">Create Password</label>
+                <input type="password" id="register-password" class="form-input" placeholder="Minimum 8 characters" required>
+            </div>
+            <button type="submit" class="btn-submit w-full">Create Account</button>
+            <div id="register-status" class="status-message status-error"></div>
+            <div class="text-center opacity-80">
+                Already have an account? <span id="show-login-from-register" class="toggle-link">Login here</span>
+            </div>
+        </form>
+        
+    </div>
+
+    <div id="back-to-home" class="text-center mt-8">
+        <a href="index.html" class="text-base font-semibold ...">
+            <i class="fa-solid fa-arrow-left"></i>
+            Back to Home
+        </a>
+    </div>
+    
+    <script>
+        // !! IMPORTANT: Update this to your live server URL
+        const BACKEND_URL = 'https://pratirupa.pythonanywhere.com';
+        
+        // --- All Forms ---
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+
+        // --- All Links ---
+        const showRegister = document.getElementById('show-register');
+        const showLoginFromRegister = document.getElementById('show-login-from-register');
+        
+        // --- All Status Messages ---
+        const loginStatus = document.getElementById('login-status');
+        const registerStatus = document.getElementById('register-status');
+
+        // --- Form Toggling Functions ---
+        function showForm(formToShow) {
+            loginForm.style.display = 'none';
+            registerForm.style.display = 'none';
+            formToShow.style.display = 'block';
+        }
+
+        showRegister.addEventListener('click', () => showForm(registerForm));
+        showLoginFromRegister.addEventListener('click', () => showForm(loginForm));
+
+        // --- Form Submission Logic ---
+
+        // 1. LOGIN
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            loginStatus.textContent = '';
+            const phone = document.getElementById('login-phone').value;
+            const password = document.getElementById('login-password').value;
+
+            try {
+                const response = await fetch(`${BACKEND_URL}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone, password })
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.message);
+
+                localStorage.setItem('whistlestop_token', data.access_token);
+                localStorage.setItem('whistlestop_user_name', data.name);
+                window.location.href = '/app-main.html';
+
+            } catch (error) {
+                loginStatus.textContent = error.message;
+            }
+        });
+
+        // 2. REGISTER
+        registerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            registerStatus.textContent = '';
+            const name = document.getElementById('register-name').value;
+            const phone = document.getElementById('register-phone').value;
+            const password = document.getElementById('register-password').value;
+
+            try {
+                const response = await fetch(`${BACKEND_URL}/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, phone, password })
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.message);
+
+                registerStatus.textContent = 'Success! Please log in.';
+                registerStatus.className = 'status-message status-success';
+                document.getElementById('login-phone').value = phone;
+                showForm(loginForm);
+
+            } catch (error) {
+                registerStatus.textContent = error.message;
+                registerStatus.className = 'status-message status-error';
+            }
+        });
+
+    </script>
+</body>
+</html>

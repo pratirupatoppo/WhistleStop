@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explore Features - WhistleStop</title>
+
+    <link rel="manifest" href="/manifest.json">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@900&family=Lora:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-dark: #0D0D0D; --bg-cream: #E7D8C9; --text-red: #721818;
+            --text-cream: #E7D8C9; --text-dark: #0D0D0D; --text-secondary: #4a3f3a;
+            --bg-color: var(--bg-cream); --card-color: var(--bg-dark);
+            --text-primary: var(--text-dark); --text-on-dark: var(--text-cream);
+            --border-color: var(--text-red); --accent-color: var(--text-red);
+        }
+        body {
+            font-family: 'Lora', serif; background-color: var(--bg-color);
+            color: var(--text-primary); -webkit-tap-highlight-color: transparent;
+        }
+        header.app-header { padding-bottom: 0; border-bottom: none; }
+        
+        /* Nav Bar CSS */
+        nav.main-nav a {
+            font-family: 'Playfair Display', serif;
+            font-size: 1rem; /* Mobile */
+            text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-cream);
+            opacity: 0.7; transition: opacity 0.2s;
+            border-bottom: 2px solid transparent; padding-bottom: 4px;
+            flex-shrink: 0;
+        }
+        @media (min-width: 768px) {
+            nav.main-nav a {
+                font-size: 1.125rem; /* Desktop */
+            }
+        }
+        nav.main-nav a:hover { opacity: 1; }
+        nav.main-nav a.active { color: var(--text-red); opacity: 1; border-bottom-color: var(--text-red); }
+        
+        /* Card & Feature Link CSS */
+        .card {
+            background-color: var(--card-color); color: var(--text-on-dark);
+            border-radius: 1.25rem; padding: 2rem;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-color);
+        }
+        .card h2 { font-family: 'Playfair Display', serif; }
+        .btn-feature-link {
+            display: flex; justify-content: space-between; align-items: center;
+            width: 100%; font-size: 1.25rem; font-weight: 700;
+            padding: 1.25rem 1.5rem; border-radius: 0.75rem; transition: all 0.2s;
+            background-color: #2b2b2b; color: var(--text-on-dark); text-decoration: none;
+        }
+        .btn-feature-link:hover { background-color: #3b3b3b; }
+        
+        /* Back Button */
+        .btn-back {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            font-size: 1rem; font-weight: 700; padding: 0.5rem 1rem;
+            border-radius: 0.5rem; background-color: #2b2b2b;
+            color: var(--text-on-dark); opacity: 0.8;
+            transition: all 0.2s; text-decoration: none;
+            margin-bottom: 1.5rem;
+        }
+        .btn-back:hover { opacity: 1; }
+        
+        footer {
+            background-color: var(--card-color);
+            border-top: 1px solid var(--border-color);
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <header class="relative overflow-hidden app-header website-header" style="background-color: var(--bg-dark);">
+        
+        <nav class="main-nav relative z-10 max-w-5xl mx-auto p-4 flex justify-start md:justify-center gap-6 md:gap-10 overflow-x-auto">
+            <a href="app-main.html" class="active">Home</a> <a href="features.html">Features</a>
+            <a href="about.html">About</a>
+            <a href="helplines.html">Helplines</a>
+            <a href="app.html">App</a>
+            <a href="login.html" id="nav-auth-link">Login</a>
+        </nav>
+        
+        <div class="relative z-10 flex flex-col items-center justify-center text-center pt-4 pb-16 md:pt-6 md:pb-20 px-4">
+            <h1 class="font-display text-4xl md:text-7xl" style="color: var(--text-cream);">
+                WHISTLE<span style="color: var(--text-red);">STOP</span>
+            </h1>
+        </div>
+        
+        <div class="absolute bottom-0 left-0 w-full" style="transform: translateY(1px);">
+            <svg viewBox="0 0 1440 120" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+                <path d="M1440 51.164C1388.7 -3.22 1319.4 -3.614 1272 10.06C1195.8 31.812 1152.6 74.52 1077 88.62C989.032 104.918 933.882 74.346 852 62.012C770.118 49.678 717.062 74.346 648 88.62C578.938 102.894 501.12 95.276 432 68.14C362.88 41.004 292.002 41.004 216 68.14C139.998 95.276 67.89 104.918 0 88.62V120H1440V51.164Z" 
+                      fill="#620808"/>
+            </svg>
+        </div>
+    </header>
+
+    <main class="flex-grow" style="padding-top: 5rem;"> 
+        <div class="max-w-5xl mx-auto p-4 md:p-8">
+            <div class="max-w-md mx-auto">
+                <a href="app-main.html" class="btn-back">
+                    <i class="fa-solid fa-chevron-left"></i>
+                    Back to Home
+                </a>
+                
+                <div class="card">
+                    <h2 class="text-2xl font-bold mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-star" style="color: var(--accent-color);"></i>
+                        Explore Features
+                    </h2>
+                    
+                    <div class="space-y-4">
+                        
+                        <a href="timer.html" class="btn-feature-link">
+                            <span class="flex items-center gap-3">
+                                <i class="fa-solid fa-stopwatch" style="color: var(--accent-color);"></i>
+                                Safety Follow Timer
+                            </span>
+                            <i class="fa-solid fa-chevron-right" style="opacity: 0.7;"></i>
+                        </a>
+                        
+                        <a href="share.html" class="btn-feature-link">
+                            <span class="flex items-center gap-3">
+                                <i class="fa-solid fa-person-walking-line-arrow-right" style="color: var(--accent-color);"></i>
+                                Share My Location
+                            </span>
+                            <i class="fa-solid fa-chevron-right" style="opacity: 0.7;"></i>
+                        </a>
+                        
+                        <a href="audio.html" class="btn-feature-link">
+                            <span class="flex items-center gap-3">
+                                <i class="fa-solid fa-microphone-lines" style="color: var(--accent-color);"></i>
+                                Discreet Audio
+                            </span>
+                            <i class="fa-solid fa-chevron-right" style="opacity: 0.7;"></i>
+                        </a>
+                        
+                        <a href="escape.html" class="btn-feature-link">
+                            <span class="flex items-center gap-3">
+                                <i class="fa-solid fa-person-walking-arrow-right" style="color: var(--accent-color);"></i>
+                                Discreet Escape
+                            </span>
+                            <i class="fa-solid fa-chevron-right" style="opacity: 0.7;"></i>
+                        </a>
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <footer class="w-full mt-16 py-8">
+        <div class="max-w-5xl mx-auto px-4 md:px-8 text-center">
+            <p class="text-base font-semibold mb-2" style="color: var(--text-on-dark);">
+                WhistleStop Emergency Alert System
+            </p>
+            <p class="text-sm" style="color: var(--text-on-dark); opacity: 0.7;">
+                 A Design Capstone Project 
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // --- Auth & Nav Script ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const token = localStorage.getItem('whistlestop_token');
+            if (!token) {
+                window.location.href = '/login.html';
+                return;
+            }
+
+            // Update Nav Bar
+            const navAuthLink = document.getElementById('nav-auth-link');
+            if (navAuthLink) {
+                navAuthLink.textContent = 'Profile';
+                navAuthLink.href = '/profile.html';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Helplines - WhistleStop</title>
+
+    <link rel="manifest" href="/manifest.json">
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@900&family=Lora:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+
+    <style>
+        /* This <style> block is copied from index.html */
+        :root {
+            --bg-dark: #0D0D0D;
+            --bg-cream: #E7D8C9;
+            --text-red: #721818;
+            --text-cream: #E7D8C9;
+            --text-dark: #0D0D0D;
+            --text-secondary: #4a3f3a;
+            --bg-color: var(--bg-cream);
+            --card-color: var(--bg-dark);
+            --text-primary: var(--text-dark);
+            --text-on-dark: var(--text-cream);
+            --border-color: var(--text-red);
+            --accent-color: var(--text-red);
+            --sos-color: var(--text-red);
+            --sos-glow-color: rgba(98, 8, 8, 0.7);
+        }
+        body {
+            font-family: 'Lora', serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            transition: background-color 0.3s, color 0.3s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        header.app-header {
+             padding-bottom: 0;
+             border-bottom: none;
+         }
+        
+        /* MODIFICATION #1 (CSS):
+          - Changed 'font-size' to 1rem (smaller) for mobile.
+          - Added 'flex-shrink: 0' to stop links from squishing.
+        */
+        nav.main-nav a {
+            font-family: 'Playfair Display', serif;
+            font-size: 1rem; /* Was 1.125rem */
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-cream);
+            opacity: 0.7;
+            transition: opacity 0.2s;
+            border-bottom: 2px solid transparent;
+            padding-bottom: 4px;
+            flex-shrink: 0; /* Prevents links from shrinking */
+        }
+        
+        /* NEW MEDIA QUERY: Restores original font size on desktop */
+        @media (min-width: 768px) { /* 768px is Tailwind's 'md' breakpoint */
+            nav.main-nav a {
+                font-size: 1.125rem; /* Original size */
+            }
+        }
+        
+        nav.main-nav a:hover {
+            opacity: 1;
+        }
+        nav.main-nav a.active {
+            color: var(--text-red);
+            opacity: 1;
+            border-bottom-color: var(--text-red);
+        }
+        .card {
+            background-color: var(--card-color);
+            color: var(--text-on-dark);
+            border-radius: 1.25rem;
+            padding: 2rem;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-color);
+            transition: all 0.3s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+        }
+        .card h2, .card h3 {
+            font-family: 'Playfair Display', serif;
+        }
+        footer {
+            background-color: var(--card-color);
+            border-top: 1px solid var(--border-color);
+        }
+        
+        /* Helpline list styling */
+        .helpline-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(231, 216, 201, 0.2); /* Faint cream border */
+        }
+        .helpline-item:last-child {
+            border-bottom: none;
+        }
+        .helpline-item span {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        .helpline-item a {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--text-cream); /* <-- CHANGED */
+            text-decoration: none;
+            transition: transform 0.2s;
+        }
+        .helpline-item a:hover {
+            transform: scale(1.05);
+        }
+        /* --- NEW PWA-ONLY LAYOUT STYLES --- */
+        
+        /* This hides the new UI elements on the website */
+        .pwa-header, .pwa-side-menu {
+            display: none;
+        }
+
+        /* This is the master switch: only show PWA UI in standalone mode */
+        @media all and (display-mode: standalone) {
+            /* 1. Hide Website UI */
+            .website-header, .website-footer {
+                display: none !important;
+            }
+            body {
+                padding-top: 60px; /* Space for top header */
+            }
+            main {
+                padding-top: 1.5rem !important; /* Override original padding */
+            }
+
+            /* 2. Show PWA UI */
+            .pwa-header {
+                display: flex;
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background-color: var(--bg-dark);
+                color: var(--text-cream);
+                z-index: 1000;
+                height: 60px;
+                padding: 0 1rem;
+                align-items: center;
+                justify-content: space-between;
+                border-bottom: 1px solid var(--border-color);
+            }
+            .pwa-header-logo {
+                font-family: 'Playfair Display', serif;
+                font-size: 1.5rem;
+                font-weight: 900;
+            }
+            .pwa-menu-btn {
+                font-size: 1.5rem;
+                color: var(--text-cream);
+                background: none;
+                border: none;
+                cursor: pointer;
+            }
+
+            /* 3. PWA Side Menu (Hidden by default) */
+            .pwa-side-menu {
+                display: block;
+                position: fixed;
+                top: 0;
+                right: -300px; /* Start off-screen */
+                width: 280px;
+                height: 100%;
+                background-color: #1a1a1a;
+                z-index: 2000;
+                transition: transform 0.3s ease-out;
+                color: var(--text-cream);
+                padding: 70px 0 2rem 0;
+                border-left: 1px solid var(--border-color);
+            }
+            .pwa-side-menu.is-open {
+                transform: translateX(-300px);
+            }
+            .pwa-side-menu-nav {
+                display: flex;
+                flex-direction: column;
+            }
+            .pwa-side-menu-nav a {
+                font-family: 'Lora', serif;
+                font-size: 1.25rem;
+                font-weight: 700;
+                color: var(--text-cream);
+                opacity: 0.8;
+                text-decoration: none;
+                padding: 1rem 1.5rem;
+                transition: all 0.2s;
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+            }
+            .pwa-side-menu-nav a:hover {
+                opacity: 1;
+                background-color: var(--accent-color);
+            }
+            .pwa-side-menu-nav a i {
+                width: 24px; /* Align icons */
+            }
+            #pwa-menu-overlay {
+                display: none;
+                position: fixed;
+                top: 0; left: 0; width: 100%; height: 100%;
+                background-color: rgba(0,0,0,0.5);
+                z-index: 1999;
+            }
+            #pwa-menu-overlay.is-open {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <header class="relative overflow-hidden app-header website-header" style="background-color: var(--bg-dark);">
+        
+        <nav class="main-nav relative z-10 max-w-5xl mx-auto p-4 flex justify-start md:justify-center gap-6 md:gap-10 overflow-x-auto">
+            <a href="index.html">Home</a>
+            <a href="features.html">Features</a>
+            <a href="about.html">About</a>
+            <a href="helplines.html" class="active">Helplines</a>
+            <a href="app.html">App</a>
+            <a href="login.html" id="nav-auth-link">Login</a> </nav>
+
+        </nav>
+        
+        <div class="relative z-10 flex flex-col items-center justify-center text-center pt-4 pb-16 md:pt-6 md:pb-20 px-4">
+            <h1 class="font-display text-4xl md:text-7xl" style="color: var(--text-cream);">
+                WHISTLE<span style="color: var(--text-red);">STOP</span>
+            </h1>
+            <h2 class="text-xs md:text-base font-bold uppercase tracking-widest mt-2" style="color: var(--text-cream); opacity: 0.8;">
+                Your Personal Safety Net
+            </h2>
+        </div>
+        
+        <div class="absolute bottom-0 left-0 w-full" style="transform: translateY(1px);">
+            <svg viewBox="0 0 1440 120" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+                <path d="M1440 51.164C1388.7 -3.22 1319.4 -3.614 1272 10.06C1195.8 31.812 1152.6 74.52 1077 88.62C989.032 104.918 933.882 74.346 852 62.012C770.118 49.678 717.062 74.346 648 88.62C578.938 102.894 501.12 95.276 432 68.14C362.88 41.004 292.002 41.004 216 68.14C139.998 95.276 67.89 104.918 0 88.62V120H1440V51.164Z" 
+                      fill="#620808"/>
+            </svg>
+        </div>
+    </header>
+
+    <header class="pwa-header">
+        <div class="pwa-header-logo">
+            WHISTLE<span style="color: var(--text-red);">STOP</span>
+        </div>
+        <button id="pwa-menu-btn" class="pwa-menu-btn">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+    </header>
+
+    <div id="pwa-menu-overlay"></div>
+    <nav id="pwa-side-menu" class="pwa-side-menu">
+        <div class="pwa-side-menu-nav">
+            <a href="profile.html"><i class="fa-solid fa-user"></i> Profile</a>
+            <a href="friends.html"><i class="fa-solid fa-users"></i> Friends</a>
+            <a href="history.html"><i class="fa-solid fa-clock-rotate-left"></i> History</a>
+            <a href="features.html"><i class="fa-solid fa-star"></i> Features</a>
+            <a href="about.html"><i class="fa-solid fa-circle-info"></i> About</a>
+        </div>
+    </nav>
+
+    <main class="flex-grow" style="padding-top: 5rem;"> 
+        <div class="max-w-5xl mx-auto p-4 md:p-8">
+            <div class="card">
+                <h2 class="text-3xl md:text-4xl font-bold mb-6 text-center">Emergency Helplines (India)</h2>
+                
+                <ul class="max-w-md mx-auto">
+                    <li class="helpline-item">
+                        <span>National Emergency</span>
+                        <a href="tel:112">112</a>
+                    </li>
+                    <li class="helpline-item">
+                        <span>Police</span>
+                        <a href="tel:100">100</a>
+                    </li>
+                    <li class="helpline-item">
+                        <span>Fire</span>
+                        <a href="tel:101">101</a>
+                    </li>
+                    <li class="helpline-item">
+                        <span>Ambulance</span>
+                        <a href="tel:102">102</a>
+                    </li>
+                    <li class="helpline-item">
+                        <span>Women Helpline</span>
+                        <a href="tel:1091">1091</a>
+                    </li>
+                    <li class="helpline-item">
+                        <span>Women (Domestic Abuse)</span>
+                        <a href="tel:181">181</a>
+                    </li>
+                    <li class="helpline-item">
+                        <span>Child Helpline</span>
+                        <a href="tel:1098">1098</a>
+                    </li>
+                    <li class="helpline-item">
+                        <span>Senior Citizen Helpline</span>
+                        <a href="tel:14567">14567</a>
+                    </li>
+                    <li class="helpline-item">
+                        <span>Cyber Crime Helpline</span>
+                        <a href="tel:1930">1930</a>
+                    </li>
+                </ul>
+
+            </div>
+        </div>
+    </main>
+    <footer class="w-full mt-16 py-8">
+        <div class="max-w-5xl mx-auto px-4 md:px-8 text-center">
+            <p class="text-base font-semibold mb-2" style="color: var(--text-on-dark);">
+                WhistleStop Emergency Alert System
+            </p>
+            <p class="text-sm" style="color: var(--text-on-dark); opacity: 0.7;">
+                 A Design Capstone Project
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(registration => {
+                        console.log('ServiceWorker registered: ', registration);
+                    })
+                    .catch(error => {
+                        console.log('ServiceWorker registration failed: ', error);
+                    });
+            });
+        }
+    </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check if the app is running in standalone (PWA) mode
+            if (window.matchMedia('(display-mode: standalone)').matches) {
+                // Find the navigation link that points to 'app.html'
+                const appNavLink = document.querySelector('nav.main-nav a[href="app.html"]');
+                if (appNavLink) {
+                    appNavLink.style.display = 'none';
+                }
+            }
+        });
+    </script>
+    
+   <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const token = localStorage.getItem('whistlestop_token');
+        const navAuthLink = document.getElementById('nav-auth-link');
+        
+        // Find the "Home" link in the nav bar
+        const navHomeLink = document.querySelector('nav.main-nav a[href="index.html"]');
+
+        // This block ONLY runs if you are logged in
+        if (token && navAuthLink) {
+            // 1. Update the "Login" link to "Profile"
+            navAuthLink.textContent = 'Profile';
+            navAuthLink.href = '/profile.html';
+
+            // 2. Update the "Home" link to point to the main app page
+            if (navHomeLink) {
+                navHomeLink.href = 'app-main.html';
+            }
+        }
+        // If no token exists, this script does nothing, and the page loads normally.
+
+        
+        // This part is for the PWA only and won't affect your website
+        if (window.matchMedia('(display-mode: standalone)').matches) {
+            const appNavLink = document.querySelector('nav.main-nav a[href="app.html"]');
+            if (appNavLink) {
+                appNavLink.style.display = 'none';
+            }
+        }
+    });
+</script>
+</body>
+</html>

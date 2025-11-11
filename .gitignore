@@ -1,0 +1,12 @@
+# Environment
+.env
+
+# Python
+__pycache__/
+*.pyc
+# Environment
+.env
+
+# Python
+__pycache__/
+*.pyc

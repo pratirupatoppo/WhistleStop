@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discreet Escape - WhistleStop</title>
+
+    <link rel="manifest" href="/manifest.json">
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@900&family=Lora:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+
+    <style>
+        /* This <style> block is copied from index.html */
+        :root {
+            --bg-dark: #0D0D0D;
+            --bg-cream: #E7D8C9;
+            --text-red: #721818;
+            --text-cream: #E7D8C9;
+            --text-dark: #0D0D0D;
+            --text-secondary: #4a3f3a;
+            --bg-color: var(--bg-cream);
+            --card-color: var(--bg-dark);
+            --text-primary: var(--text-dark);
+            --text-on-dark: var(--text-cream);
+            --border-color: var(--text-red);
+            --accent-color: var(--text-red);
+            --sos-color: var(--text-red);
+            --sos-glow-color: rgba(98, 8, 8, 0.7);
+        }
+        body {
+            font-family: 'Lora', serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            transition: background-color 0.3s, color 0.3s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        header.app-header {
+             padding-bottom: 0;
+             border-bottom: none;
+         }
+        nav.main-nav a {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.125rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-cream);
+            opacity: 0.7;
+            transition: opacity 0.2s;
+            border-bottom: 2px solid transparent;
+            padding-bottom: 4px;
+        }
+        nav.main-nav a:hover {
+            opacity: 1;
+        }
+        nav.main-nav a.active {
+            color: var(--text-red);
+            opacity: 1;
+            border-bottom-color: var(--text-red);
+        }
+        .card {
+            background-color: var(--card-color);
+            color: var(--text-on-dark);
+            border-radius: 1.25rem;
+            padding: 2rem;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-color);
+        }
+        footer {
+            background-color: var(--card-color);
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* Copied from index.html for form/buttons */
+        .form-input {
+            width: 100%; padding: 0.85rem 1rem; border-radius: 0.75rem;
+            border: 1px solid var(--border-color);
+            background-color: #2b2b2b; /* Lighter dark */
+            color: var(--text-on-dark);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .form-input:focus {
+            outline: none; border-color: var(--accent-color);
+            box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-color) 25%, transparent);
+        }
+        .in-call-button {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-on-dark);
+            opacity: 0.9;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .in-call-button .icon-wrapper {
+            width: 56px; height: 56px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+        }
+        .in-call-button:hover .icon-wrapper {
+             background-color: rgba(255, 255, 255, 0.2);
+        }
+        /* New style for back button */
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1rem;
+            font-weight: 700;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            background-color: #2b2b2b;
+            color: var(--text-on-dark);
+            opacity: 0.8;
+            transition: all 0.2s;
+            text-decoration: none;
+            margin-bottom: 1.5rem;
+        }
+        .btn-back:hover {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <header class="relative overflow-hidden app-header" style="background-color: var(--bg-dark);">
+        
+        <nav class="main-nav relative z-10 max-w-5xl mx-auto p-4 flex justify-center gap-6 md:gap-10">
+            <a href="index.html">Home</a>
+            <a href="features.html">Features</a>
+            <a href="about.html">About</a>
+            <a href="helplines.html">Helplines</a>
+            <a href="app.html">App</a>
+            <a href="login.html" id="nav-auth-link">Login</a> </nav>
+        </nav>
+        
+        <div class="relative z-10 flex flex-col items-center justify-center text-center pt-4 pb-16 md:pt-6 md:pb-20 px-4">
+            <h1 class="font-display text-6xl md:text-8xl" style="color: var(--text-cream);">
+                WHISTLE<span style="color: var(--text-red);">STOP</span>
+            </h1>
+            <h2 class="text-sm md:text-base font-bold uppercase tracking-widest mt-2" style="color: var(--text-cream); opacity: 0.8;">
+                Your Personal Safety Net
+            </h2>
+        </div>
+        
+        <div class="absolute bottom-0 left-0 w-full" style="transform: translateY(1px);">
+            <svg viewBox="0 0 1440 120" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+                <path d="M1440 51.164C1388.7 -3.22 1319.4 -3.614 1272 10.06C1195.8 31.812 1152.6 74.52 1077 88.62C989.032 104.918 933.882 74.346 852 62.012C770.118 49.678 717.062 74.346 648 88.62C578.938 102.894 501.12 95.276 432 68.14C362.88 41.004 292.002 41.004 216 68.14C139.998 95.276 67.89 104.918 0 88.62V120H1440V51.164Z" 
+                      fill="#620808"/>
+            </svg>
+        </div>
+    </header>
+
+    <main class="flex-grow" style="padding-top: 5rem;"> 
+        <div class="max-w-5xl mx-auto p-4 md:p-8">
+            <div class="card">
+
+                <div id="pwa-message" style="display: none;" class="text-center">
+                    <h2 class="text-3xl font-bold mb-4">Feature Not Available</h2>
+                    <p class="text-lg" style="color: var(--text-on-dark); opacity: 0.8;">
+                        The Discreet Escape feature is only available when you install WhistleStop as an app on your device.
+                    </p>
+                    <a href="app.html" class="inline-block text-lg font-bold py-3 px-5 rounded-lg text-white transition hover:opacity-90 mt-6" style="background-color: var(--accent-color);">
+                        Learn How to Install
+                    </a>
+                </div>
+                
+                <div id="feature-content" style="display: none;">
+                    <a href="app-main.html" class="btn-back">
+                        <i class="fa-solid fa-chevron-left"></i>
+                        Back to App
+                    </a>
+                    
+                    <h2 class="text-2xl font-bold mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-person-walking-arrow-right" style="color: var(--accent-color);"></i>
+                        Discreet Escape
+                    </h2>
+                    <div class="space-y-4">
+                        <input type="text" id="fake-caller-name" class="form-input" placeholder="Caller Name (e.g., Mom)">
+                        
+                        <select id="fake-caller-voice" class="form-input">
+                            <option value="female">Female Voice</option>
+                            <option value="male">Male Voice</option>
+                        </select>
+                        <select id="fake-call-timer" class="form-input">
+                            <option value="5000">In 5 seconds</option>
+                            <option value="15000">In 15 seconds</option>
+                            <option value="30000">In 30 seconds</option>
+                            <option value="60000">In 1 minute</option>
+                        </select>
+                        <button id="btn-start-fake-call" class="w-full text-lg font-bold py-3 px-4 rounded-lg text-white transition hover:opacity-90 flex justify-center items-center" style="background-color: var(--accent-color);">
+                            Schedule Call
+                        </button>
+                        <div id="fake-call-status" class="mt-4 text-center h-5 font-medium" style="color: var(--text-on-dark); opacity: 0.8;"></div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+    
+    <audio id="ringtone-audio" src="ringtone.mp3" loop preload="auto"></audio>
+    <audio id="fake-call-voice-female" src="fake-call-audio-female.mp3" preload="auto"></audio>
+    <audio id="fake-call-voice-male" src="fake-call-audio-male.mp3" preload="auto"></audio>
+
+    <div id="fake-call-screen" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background-color: #111; z-index: 9998; color: white; flex-direction: column; justify-content: space-between; align-items: center; padding: 5rem 2rem;">
+        <div class="text-center animate-pulse">
+            <p id="fake-call-caller-name" class="text-4xl font-bold font-display">Mom</p>
+            <p class="text-xl opacity-80 mt-2">Incoming call...</p>
+        </div>
+        <div class="flex justify-between w-full max-w-xs">
+            <div class="text-center">
+                <button id="btn-decline-call" class="w-20 h-20 rounded-full flex items-center justify-center text-3xl" style="background-color: #E74C3C;">
+                    <i class="fa-solid fa-phone-slash"></i>
+                </button>
+                <p class="mt-2 text-sm opacity-80">Decline</p>
+            </div>
+            <div class="text-center">
+                <button id="btn-accept-call" class="w-20 h-20 rounded-full flex items-center justify-center text-3xl" style="background-color: #2ECC71;">
+                    <i class="fa-solid fa-phone"></i>
+                </button>
+                <p class="mt-2 text-sm opacity-80">Accept</p>
+            </div>
+        </div>
+    </div>
+    
+    <div id="fake-in-call-screen" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background-color: #111; z-index: 9999; color: white; flex-direction: column; justify-content: space-between; align-items: center; padding-top: 5rem; padding-bottom: 3rem;">
+        <div class="text-center">
+            <p id="in-call-caller-name" class="text-4xl font-bold font-display">Mom</p>
+            <p id="in-call-timer" class="text-xl opacity-80 mt-2">00:00</p>
+        </div>
+        <div class="w-full max-w-xs grid grid-cols-3 gap-y-8" id="in-call-options">
+            <div class="in-call-button">
+                <div class="icon-wrapper"><i class="fa-solid fa-microphone-slash"></i></div>
+                <span>Mute</span>
+            </div>
+            <div class="in-call-button">
+                <div class="icon-wrapper"><i class="fa-solid fa-keypad"></i></div>
+                <span>Keypad</span>
+            </div>
+            <div class="in-call-button">
+                <div class="icon-wrapper"><i class="fa-solid fa-volume-high"></i></div>
+                <span>Speaker</span>
+            </div>
+            <div class="in-call-button">
+                <div class="icon-wrapper"><i class="fa-solid fa-user-plus"></i></div>
+                <span>Add call</span>
+            </div>
+            <div class="in-call-button">
+                <div class="icon-wrapper"><i class="fa-solid fa-video"></i></div>
+                <span>Video call</span>
+            </div>
+            <div class="in-call-button">
+                <div class="icon-wrapper"><i class="fa-solid fa-pause"></i></div>
+                <span>Hold</span>
+            </div>
+        </div>
+        <div class="text-center">
+            <button id="btn-hang-up" class="w-20 h-20 rounded-full flex items-center justify-center text-3xl" style="background-color: #E74C3C;">
+                <i class="fa-solid fa-phone-slash"></i>
+            </button>
+        </div>
+    </div>
+    
+    <footer class="w-full mt-16 py-8">
+        <div class="max-w-5xl mx-auto px-4 md:px-8 text-center">
+            <p class="text-base font-semibold mb-2" style="color: var(--text-on-dark);">
+                WhistleStop Emergency Alert System
+            </p>
+            <p class="text-sm" style="color: var(--text-on-dark); opacity: 0.7;">
+                 A Design Capstone Project
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(registration => {
+                        console.log('ServiceWorker registered: ', registration);
+                    })
+                    .catch(error => {
+                        console.log('ServiceWorker registration failed: ', error);
+                    });
+            });
+        }
+    </script>
+
+    <script>
+        // --- FAKE CALL DOM ELEMENTS ---
+        const fakeCallTimer = document.getElementById('fake-call-timer');
+        const fakeCallerName = document.getElementById('fake-caller-name');
+        const fakeCallerVoice = document.getElementById('fake-caller-voice');
+        const fakeCallStatus = document.getElementById('fake-call-status');
+        const fakeCallScreen = document.getElementById('fake-call-screen');
+        const fakeCallCallerName = document.getElementById('fake-call-caller-name');
+        const ringtoneAudio = document.getElementById('ringtone-audio');
+        let fakeCallTimerId = null;
+        
+        // --- IN-CALL UI ELEMENTS ---
+        const fakeInCallScreen = document.getElementById('fake-in-call-screen');
+        const inCallCallerName = document.getElementById('in-call-caller-name');
+        const inCallTimer = document.getElementById('in-call-timer');
+        const fakeCallVoiceFemale = document.getElementById('fake-call-voice-female');
+        const fakeCallVoiceMale = document.getElementById('fake-call-voice-male');
+        let inCallTimerId = null;
+        let callStartTime;
+
+        // --- FAKE CALL LOGIC ---
+        function startInCallTimer() {
+            callStartTime = Date.now();
+            inCallTimerId = setInterval(() => {
+                const elapsed = Date.now() - callStartTime;
+                const totalSeconds = Math.floor(elapsed / 1000);
+                const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
+                const seconds = String(totalSeconds % 60).padStart(2, '0');
+                inCallTimer.textContent = `${minutes}:${seconds}`;
+            }, 1000);
+        }
+        
+        function startFakeCall() {
+            ringtoneAudio.pause();
+            ringtoneAudio.currentTime = 0;
+            if (navigator.vibrate) {
+                navigator.vibrate(0);
+            }
+            fakeCallScreen.style.display = 'none';
+            fakeInCallScreen.style.display = 'flex';
+            inCallCallerName.textContent = fakeCallCallerName.textContent;
+            
+            const selectedVoice = fakeCallerVoice.value;
+            if (selectedVoice === 'male') {
+                fakeCallVoiceMale.play().catch(e => console.log("Male call audio play failed.", e));
+            } else {
+                fakeCallVoiceFemale.play().catch(e => console.log("Female call audio play failed.", e));
+            }
+            
+            inCallTimer.textContent = '00:00';
+            startInCallTimer();
+        }
+
+        function triggerFakeCall() {
+            const callerName = fakeCallerName.value.trim() || 'Mom';
+            fakeCallCallerName.textContent = callerName;
+            fakeCallScreen.style.display = 'flex';
+            ringtoneAudio.play().catch(e => console.log("Audio play failed. User interaction needed."));
+            
+            if (navigator.vibrate) {
+                navigator.vibrate([1000, 500, 1000, 500, 1000, 500]);
+            }
+        }
+
+        function endFakeCall() {
+            fakeCallScreen.style.display = 'none';
+            fakeInCallScreen.style.display = 'none';
+            ringtoneAudio.pause();
+            ringtoneAudio.currentTime = 0;
+            fakeCallVoiceFemale.pause();
+            fakeCallVoiceFemale.currentTime = 0;
+            fakeCallVoiceMale.pause();
+            fakeCallVoiceMale.currentTime = 0;
+
+            if (navigator.vibrate) {
+                navigator.vibrate(0);
+            }
+            if (fakeCallTimerId) {
+                clearTimeout(fakeCallTimerId);
+                fakeCallTimerId = null;
+            }
+            if (inCallTimerId) {
+                clearInterval(inCallTimerId);
+                inCallTimerId = null;
+            }
+            if(fakeCallStatus) fakeCallStatus.textContent = "";
+        }
+
+        function scheduleFakeCall() {
+            if (fakeCallTimerId) {
+                clearTimeout(fakeCallTimerId);
+            }
+            const timerValue = parseInt(fakeCallTimer.value, 10);
+            const seconds = timerValue / 1000;
+            fakeCallStatus.textContent = `Call scheduled in ${seconds}s...`;
+            
+            fakeCallTimerId = setTimeout(() => {
+                triggerFakeCall();
+                fakeCallStatus.textContent = "";
+            }, timerValue);
+        }
+    </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const isPWA = window.matchMedia('(display-mode: standalone)').matches;
+            
+            // Hide 'App' nav link
+            if (isPWA) {
+                const appNavLink = document.querySelector('nav.main-nav a[href="app.html"]');
+                if (appNavLink) {
+                    appNavLink.style.display = 'none';
+                }
+            }
+            
+            const featureContent = document.getElementById('feature-content');
+            const pwaMessage = document.getElementById('pwa-message');
+
+            if (isPWA) {
+                // Show the feature and attach listeners
+                featureContent.style.display = 'block';
+                
+                const btnStartFakeCall = document.getElementById('btn-start-fake-call');
+                const btnAcceptCall = document.getElementById('btn-accept-call');
+                const btnDeclineCall = document.getElementById('btn-decline-call');
+                const btnHangUp = document.getElementById('btn-hang-up');
+                
+                if (btnStartFakeCall) btnStartFakeCall.addEventListener('click', scheduleFakeCall);
+                if (btnAcceptCall) btnAcceptCall.addEventListener('click', startFakeCall);
+                if (btnDeclineCall) btnDeclineCall.addEventListener('click', endFakeCall);
+                if (btnHangUp) btnHangUp.addEventListener('click', endFakeCall);
+
+            } else {
+                // Show the "Please install" message
+                pwaMessage.style.display = 'block';
+            }
+        });
+    </script>
+
+   <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const token = localStorage.getItem('whistlestop_token');
+            const navAuthLink = document.getElementById('nav-auth-link');
+            const isPWA = window.matchMedia('(display-mode: standalone)').matches;
+
+            // --- SECURITY CHECK ---
+            if (!token) {
+                window.location.href = '/login.html';
+                return; 
+            }
+
+            // --- PWA-ONLY UI LOGIC ---
+            if (isPWA) {
+                const menuBtn = document.getElementById('pwa-menu-btn');
+                const sideMenu = document.getElementById('pwa-side-menu');
+                const menuOverlay = document.getElementById('pwa-menu-overlay');
+                
+                // Side Menu Toggle
+                const toggleMenu = () => {
+                    sideMenu.classList.toggle('is-open');
+                    menuOverlay.classList.toggle('is-open');
+                };
+                menuBtn.addEventListener('click', toggleMenu);
+                menuOverlay.addEventListener('click', toggleMenu);
+
+            } else {
+                // --- WEBSITE-ONLY LOGIC ---
+                // Update nav bar for website users
+                if (navAuthLink) {
+                    navAuthLink.textContent = 'Profile';
+                    navAuthLink.href = '/profile.html';
+                }
+                
+                // Update website "Home" link
+                const navHomeLink = document.querySelector('nav.main-nav a[href="index.html"]');
+                if (navHomeLink) {
+                    navHomeLink.href = 'app-main.html';
+                }
+            }
+        });
+    </script>
+</body>
+</html>
+    

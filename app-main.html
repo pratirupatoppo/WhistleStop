@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhistleStop - Personal Safety Net</title>
+    <link rel="manifest" href="/manifest.json">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@900&family=Lora:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+
+    <style>
+        /* --- Original Theme Styles --- */
+        :root {
+            --bg-dark: #0D0D0D; --bg-cream: #E7D8C9; --text-red:#721818;
+            --text-cream: #E7D8C9; --text-dark: #0D0D0D; --text-secondary: #4a3f3a;
+            --bg-color: var(--bg-cream); --card-color: var(--bg-dark);
+            --text-primary: var(--text-dark); --text-on-dark: var(--text-cream);
+            --border-color: var(--text-red); --accent-color: var(--text-red);
+            --sos-color: var(--text-red); --sos-glow-color: rgba(98, 8, 8, 0.7);
+        }
+        body {
+            font-family: 'Lora', serif; background-color: var(--bg-color);
+            color: var(--text-primary); -webkit-tap-highlight-color: transparent;
+        }
+
+        /* --- Original Website Header --- */
+        header.app-header {
+             padding-bottom: 0;
+             border-bottom: none;
+         }
+
+        /* MODIFICATION (CSS for Nav Bar) */
+        nav.main-nav a {
+            font-family: 'Playfair Display', serif;
+            font-size: 1rem; /* Was 1.125rem */
+            text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-cream);
+            opacity: 0.7; transition: opacity 0.2s;
+            border-bottom: 2px solid transparent; padding-bottom: 4px;
+            flex-shrink: 0; /* Prevents links from shrinking */
+        }
+
+        /* NEW MEDIA QUERY: Restores original font size on desktop */
+        @media (min-width: 768px) { /* 768px is Tailwind's 'md' breakpoint */
+            nav.main-nav a {
+                font-size: 1.125rem; /* Original size */
+            }
+        }
+
+        nav.main-nav a:hover { opacity: 1; }
+        nav.main-nav a.active { color: var(--text-red); opacity: 1; border-bottom-color: var(--text-red); }
+
+        /* --- Original Card / Form / Button Styles --- */
+        #sos-button {
+            width: 180px; height: 180px; border-radius: 50%;
+            font-size: 3rem; font-weight: 900; color: var(--text-on-dark);
+            background: var(--sos-color); border: 4px solid var(--bg-color);
+            box-shadow: 0 0 25px var(--sos-glow-color), inset 0 0 10px rgba(0,0,0,0.2);
+            transition: all 0.2s; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; user-select: none;
+            animation: prominentPulse 2s infinite ease-in-out;
+            font-family: 'Playfair Display', serif;
+        }
+        #sos-button:active { transform: scale(0.9); box-shadow: 0 0 15px var(--sos-glow-color); animation: none; }
+        @keyframes prominentPulse {
+            0% { transform: scale(1); box-shadow: 0 0 25px var(--sos-glow-color); }
+            50% { transform: scale(1.05); box-shadow: 0 0 45px var(--sos-glow-color); }
+            100% { transform: scale(1); box-shadow: 0 0 25px var(--sos-glow-color); }
+        }
+        #map { height: 250px; border-radius: 1rem; border: 1px solid var(--border-color); }
+        .card {
+            background-color: var(--card-color); color: var(--text-on-dark);
+            border-radius: 1.25rem; padding: 2rem;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-color);
+        }
+        .form-input, .form-select { /* ADDED .form-select */
+            width: 100%; padding: 0.85rem 1rem; border-radius: 0.75rem;
+            border: 1px solid var(--border-color); background-color: #2b2b2b;
+            color: var(--text-on-dark); transition: all 0.2s;
+        }
+        .form-input:focus, .form-select:focus { /* ADDED .form-select */
+            outline: none; border-color: var(--accent-color);
+            box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-color) 25%, transparent);
+        }
+        /* --- NEW: Style for the timer select --- */
+        .form-select {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%23E7D8C9' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3E%3C/svg%3E");
+            background-position: right 0.5rem center;
+            background-repeat: no-repeat;
+            background-size: 1.5em 1.5em;
+        }
+        /* --- END NEW --- */
+        .contact-item {
+            transition: all 0.3s; background-color: #2b2b2b !important;
+            border: 1px solid var(--border-color) !important; border-radius: 0.5rem;
+        }
+        .contact-item:hover { transform: translateY(-3px); }
+        .contact-item.deleting { opacity: 0; transform: translateX(20px); }
+        .spinner {
+            border: 3px solid var(--text-secondary); border-top: 3px solid var(--accent-color);
+            border-radius: 50%; width: 24px; height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        /* --- MODIFIED: Added two IDs --- */
+        #safety-tip-content-web, #safety-tip-content-pwa { color: var(--text-on-dark); opacity: 0.8; }
+        .card h2 { font-family: 'Playfair Display', serif; }
+        .btn-record {
+            width: 100%; font-size: 1.125rem; font-weight: 700;
+            padding: 0.75rem; border-radius: 0.5rem; transition: all 0.2s;
+            display: flex; align-items: center; justify-content: center;
+            gap: 0.5rem; border: none; cursor: pointer;
+        }
+        #btn-start-record { background-color: var(--accent-color); color: var(--text-on-dark); }
+        #btn-stop-record { background-color: #444; color: var(--text-on-dark); display: none; }
+        @keyframes pulse-red { 0% { background-color: #444; } 50% { background-color: var(--accent-color); } 100% { background-color: #444; } }
+        #btn-stop-record.recording { animation: pulse-red 1.5s infinite; }
+        #record-status { font-size: 0.875rem; opacity: 0.7; text-align: center; margin-top: 0.75rem; height: 1.25rem; }
+        .audio-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; background-color: #2b2b2b; border-radius: 0.5rem; border: 1px solid var(--border-color); }
+        .audio-item audio { flex-grow: 1; height: 40px; }
+        .audio-item-info { flex-grow: 1; }
+        .audio-item a, .audio-item button { color: var(--text-on-dark); opacity: 0.7; transition: all 0.2s; background: none; border: none; cursor: pointer; }
+        .audio-item a:hover, .audio-item button:hover { opacity: 1; color: var(--accent-color); }
+        .helpline-item { display: flex; justify-content: space-between; align-items: center; padding: 1rem 0; border-bottom: 1px solid rgba(231, 216, 201, 0.2); }
+        .helpline-item:last-child { border-bottom: none; }
+        .helpline-item span { font-size: 1.1rem; opacity: 0.9; }
+        .helpline-item a {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--text-cream);
+            text-decoration: none;
+        }
+        .in-call-button {
+            display: flex; flex-direction: column; align-items: center;
+            justify-content: center; color: var(--text-on-dark);
+            opacity: 0.9; font-size: 0.875rem; font-weight: 600;
+        }
+        .in-call-button i { font-size: 1.5rem; margin-bottom: 0.75rem; }
+        .in-call-button:hover { opacity: 1.0; }
+        .btn-feature-link {
+            display: flex; justify-content: space-between; align-items: center;
+            width: 100%; font-size: 1.25rem; font-weight: 700;
+            padding: 1.25rem 1.5rem; border-radius: 0.75rem; transition: all 0.2s;
+            background-color: #2b2b2b; color: var(--text-on-dark); text-decoration: none;
+        }
+        .btn-feature-link:hover { background-color: #3b3b3b; }
+
+        /* --- NEW: Timer Button Styles --- */
+        .btn-timer {
+            width: 100%; font-size: 1.125rem; font-weight: 700;
+            padding: 0.75rem; border-radius: 0.5rem; transition: all 0.2s;
+            display: flex; align-items: center; justify-content: center;
+            gap: 0.5rem; border: none; cursor: pointer;
+        }
+        #btn-start-timer { background-color: var(--accent-color); color: var(--text-on-dark); }
+        #btn-cancel-timer { background-color: #444; color: var(--text-on-dark); display: none; }
+        .timer-status { /* <-- RENAMED FROM #timer-status */
+            font-size: 1.125rem; opacity: 0.9; text-align: center;
+            font-weight: 700; margin-top: 0.75rem; height: 1.5rem;
+        }
+        /* --- END NEW --- */
+
+
+        /* --- PWA-ONLY LAYOUT STYLES (CORRECTED) --- */
+
+        /* 1. By default, hide all PWA UI. Website UI will show. */
+        .pwa-header, .pwa-side-menu, .pwa-bottom-nav, .pwa-content-page, #pwa-menu-overlay {
+            display: none;
+        }
+
+        /* MODIFICATION: Added this rule to hide PWA-only elements from the website view.
+        */
+        .website-hide {
+            display: none;
+        }
+
+
+        /* 2. This is the master switch: only show PWA UI in standalone mode */
+        @media all and (display-mode: standalone) {
+
+            /* 2a. Hide Website UI */
+            .website-header, .website-footer {
+                display: none !important;
+            }
+
+            /* 2b. Hide main website content by default *IN PWA MODE* */
+            main.website-content {
+                display: none;
+            }
+            /* 2c. Show main website content ONLY if it's the active tab */
+            main.website-content.is-active {
+                display: block;
+                padding-top: 1.5rem !important; /* Override original padding */
+            }
+
+            /* 2d. Show PWA content pages ONLY if active */
+            .pwa-content-page {
+                display: none; /* Hide all pages */
+                padding: 1.5rem;
+            }
+            .pwa-content-page.is-active {
+                display: block; /* Show active page */
+            }
+
+            /* 2e. Show PWA structural UI (which were hidden by default) */
+            .pwa-header {
+                display: flex;
+            }
+            .pwa-side-menu {
+                display: block;
+            }
+            .pwa-bottom-nav {
+                display: flex;
+            }
+
+            /* --- (Rest of PWA styles) --- */
+            .pwa-header, .pwa-bottom-nav {
+                position: fixed; left: 0; width: 100%;
+                background-color: var(--bg-dark);
+                color: var(--text-cream);
+                z-index: 1000;
+            }
+            .pwa-header {
+                top: 0;
+                height: 60px; padding: 0 1rem; align-items: center;
+                justify-content: space-between; border-bottom: 1px solid var(--border-color);
+            }
+            .pwa-header-logo {
+                font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 900;
+                color: var(--text-cream);
+            }
+            .pwa-menu-btn {
+                font-size: 1.5rem;
+                color: var(--text-cream);
+                background: none; border: none; cursor: pointer;
+            }
+            .pwa-side-menu {
+                position: fixed; top: 0; right: -300px; width: 280px; height: 100%;
+                background-color: #1a1a1a; z-index: 2000;
+                transition: transform 0.3s ease-out; color: var(--text-cream);
+                border-left: 1px solid var(--border-color);
+            }
+            /* --- NEW: PWA Menu Header --- */
+            .pwa-menu-header {
+                position: absolute;
+                top: 0; left: 0;
+                width: 100%;
+                height: 60px;
+                display: flex;
+                align-items: center;
+                padding: 0 1.5rem;
+                font-family: 'Playfair Display', serif;
+                font-size: 1.5rem;
+                font-weight: 900;
+                background-color: var(--bg-cream);
+                color: var(--text-dark);
+                border-bottom: 1px solid var(--border-color);
+            }
+            .pwa-side-menu-nav {
+                padding-top: 70px; /* Make space for header */
+            /* --- END NEW --- */
+                display: flex;
+                flex-direction: column;
+            }
+            .pwa-side-menu.is-open {
+                transform: translateX(-300px);
+            }
+            .pwa-side-menu-nav a {
+                font-family: 'Lora', serif; font-size: 1.25rem; font-weight: 700;
+                color: var(--text-cream); opacity: 0.8; text-decoration: none;
+                padding: 1rem 1.5rem; transition: all 0.2s;
+                display: flex; align-items: center; gap: 1rem;
+            }
+            .pwa-side-menu-nav a:hover {
+                opacity: 1; background-color: var(--accent-color);
+            }
+            .pwa-side-menu-nav a i {
+                width: 24px;
+            }
+            #pwa-menu-overlay {
+                display: none; /* Toggled by JS */
+                position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+                background-color: rgba(0,0,0,0.5); z-index: 1999;
+            }
+            #pwa-menu-overlay.is-open {
+                display: block;
+            }
+            .pwa-content-wrapper {
+                padding-top: 60px; /* Space for top header */
+                padding-bottom: 70px; /* Space for bottom nav */
+            }
+            .pwa-bottom-nav {
+                position: fixed; left: 0; bottom: 0; width: 100%;
+                height: 65px; justify-content: space-around;
+                align-items: flex-start; padding-top: 0.5rem;
+                border-top: 1px solid var(--border-color);
+            }
+            .pwa-nav-btn {
+                background: none; border: none;
+                color: var(--text-cream);
+                opacity: 0.6; display: flex; flex-direction: column;
+                align-items: center; font-size: 0.7rem;
+                font-family: 'Lora', serif; gap: 2px; cursor: pointer;
+            }
+            .pwa-nav-btn i {
+                font-size: 1.25rem;
+            }
+            .pwa-nav-btn.is-active {
+                opacity: 1; color: var(--accent-color);
+            }
+            .pwa-nav-btn-sos {
+                position: relative; top: -20px; background-color: var(--sos-color);
+                width: 56px; height: 56px; border-radius: 50%;
+                color: var(--text-cream); font-size: 1.625rem;
+                border: 4px solid var(--bg-cream);
+                display: flex;
+                align-items: center; justify-content: center;
+                box-shadow: 0 0 15px var(--sos-glow-color);
+            }
+            .pwa-nav-btn-sos.is-active {
+                /* This rule can be empty. */
+            }
+
+
+            .website-hide {
+                display: block !important;
+            }
+            .pwa-hide {
+                display: none !important;
+            }
+
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <header class="relative overflow-hidden app-header website-header" style="background-color: var(--bg-dark);">
+        <nav class="main-nav relative z-10 max-w-5xl mx-auto p-4 flex justify-start md:justify-center gap-6 md:gap-10 overflow-x-auto">
+            <a href="app-main.html" class="active">Home</a>
+            <a href="features.html">Features</a>
+            <a href="about.html">About</a>
+            <a href="helplines.html">Helplines</a>
+            <a href="app.html">App</a>
+            <a href="login.html" id="nav-auth-link">Login</a>
+        </nav>
+        <div class="relative z-10 flex flex-col items-center justify-center text-center pt-4 pb-16 md:pt-6 md:pb-20 px-4">
+            <h1 class="font-display text-4xl md:text-7xl" style="color: var(--text-cream);">
+                WHISTLE<span style="color: var(--text-red);">STOP</span>
+            </h1>
+        </div>
+        <div class="absolute bottom-0 left-0 w-full" style="transform: translateY(1px);">
+            <svg viewBox="0 0 1440 120" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+                <path d="M1440 51.164C1388.7 -3.22 1319.4 -3.614 1272 10.06C1195.8 31.812 1152.6 74.52 1077 88.62C989.032 104.918 933.882 74.346 852 62.012C770.118 49.678 717.062 74.346 648 88.62C578.938 102.894 501.12 95.276 432 68.14C362.88 41.004 292.002 41.004 216 68.14C139.998 95.276 67.89 104.918 0 88.62V120H1440V51.164Z"
+                      fill="#620808"/>
+            </svg>
+        </div>
+    </header>
+
+    <header class="pwa-header">
+        <div class="pwa-header-logo">
+            WHISTLE<span style="color: var(--text-red);">STOP</span>
+        </div>
+        <button id="pwa-menu-btn" class="pwa-menu-btn">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+    </header>
+
+    <div id="pwa-menu-overlay"></div>
+    <nav id="pwa-side-menu" class="pwa-side-menu">
+        <div class="pwa-menu-header">
+            Menu
+        </div>
+        <div class="pwa-side-menu-nav">
+            <a href="profile.html"><i class="fa-solid fa-user"></i> Profile</a>
+            <a href="friends.html"><i class="fa-solid fa-users"></i> Friends</a>
+            <a href="history.html"><i class="fa-solid fa-clock-rotate-left"></i> History</a>
+            <a href="features.html"><i class="fa-solid fa-star"></i> Features</a>
+            <a href="about.html"><i class="fa-solid fa-circle-info"></i> About</a>
+        </div>
+    </nav>
+
+    <div class="pwa-content-wrapper">
+
+        <main class="flex-grow website-content is-active" id="page-home" style="padding-top: 5rem;">
+            <div class="max-w-5xl mx-auto p-4 md:p-8">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+
+                    <div class="space-y-8">
+
+                        <div class="card text-center">
+                            <p class="text-xl mb-6" style="color: var(--text-on-dark); opacity: 0.8;">In an emergency, press the button below.</p>
+                            <div class="flex justify-center items-center my-4">
+                                <div id="sos-button" role="button" aria-label="Activate Emergency SOS">SOS</div>
+                            </div>
+                            <div id="status-container" class="mt-6 text-lg font-medium h-6 flex justify-center items-center gap-3"></div>
+                        </div>
+
+                        <div class="card">
+                            <h2 class="text-2xl font-bold mb-4">Live Location</h2>
+                            <div id="map"></div>
+                        </div>
+
+                        <div class="card website-hide"> <h2 class="text-2xl font-bold mb-3 flex items-center gap-2">
+                                <i class="fa-solid fa-lightbulb" style="color: var(--accent-color);"></i>
+                                Safety Tip
+                            </h2>
+                            <div id="safety-tip-container-pwa">
+                                 <p id="safety-tip-content-pwa" class="text-base h-20"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-8">
+
+                        <div class="card pwa-hide" style="padding: 1.5rem;">
+                            <a href="contacts.html" class="btn-feature-link">
+                                <span class="flex items-center gap-3">
+                                    <i class="fa-solid fa-users" style="color: var(--accent-color);"></i>
+                                    Trusted Contacts
+                                </span>
+                                <i class="fa-solid fa-chevron-right" style="opacity: 0.7;"></i>
+                            </a>
+                        </div>
+
+                        <div class="card pwa-hide" style="padding: 1.5rem;">
+                            <a href="explore.html" class="btn-feature-link">
+                                <span class="flex items-center gap-3">
+                                    <i class="fa-solid fa-star" style="color: var(--accent-color);"></i>
+                                    Explore Features
+                                </span>
+                                <i class="fa-solid fa-chevron-right" style="opacity: 0.7;"></i>
+                            </a>
+                        </div>
+
+                        <div class="card md:hidden website-hide pwa-hide">
+                            <h2 class="text-2xl font-bold mb-3 flex items-center gap-2">
+                                <i class="fa-solid fa-stopwatch" style="color: var(--accent-color);"></i>
+                                Safety Follow Timer
+                            </h2>
+                            <div class="space-y-3">
+                                <select id="timer-duration-pwa" class="form-select">
+                                    <option value="5">5 Minutes</option>
+                                    <option value="15">15 Minutes</option>
+                                    <option value="30">30 Minutes</option>
+                                    <option value="60">1 Hour</option>
+                                </select>
+                                <button id="btn-start-timer-pwa" class="btn-timer">
+                                    <i class="fa-solid fa-play"></i>
+                                    Start Timer
+                                </button>
+                                <button id="btn-cancel-timer-pwa" class="btn-timer" style="display: none;">
+                                    <i class="fa-solid fa-stop"></i>
+                                    Cancel Timer
+                                </button>
+                                <div id="timer-status-pwa" class="timer-status"></div>
+                            </div>
+                        </div>
+
+                        <div class="card pwa-hide">
+                             <h2 class="text-2xl font-bold mb-3 flex items-center gap-2">
+                                <i class="fa-solid fa-lightbulb" style="color: var(--accent-color);"></i>
+                                Safety Tip
+                            </h2>
+                            <div id="safety-tip-container-web">
+                                 <p id="safety-tip-content-web" class="text-base h-20"></p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <div class="pwa-content-page" id="page-contacts">
+            <div class="space-y-8">
+                <div class="card">
+                    <h2 class="text-2xl font-bold mb-4">Add Trusted Contact</h2>
+                    <form id="contact-form-pwa" class="space-y-4">
+                        <input type="text" id="contact-name-pwa" name="contact-name" required class="form-input" placeholder="e.g., Pratirupa">
+                        <input type="tel" id="contact-phone-pwa" name="contact-phone" required class="form-input" placeholder="+919876543210">
+                        <button type="submit" class="w-full text-lg font-bold py-3 px-4 rounded-lg text-white transition hover:opacity-90" style="background-color: var(--accent-color);">
+                            Add Contact
+                        </button>
+                    </form>
+                    <div id="contact-form-status-pwa" class="mt-4 text-center h-5 font-medium"></div>
+                </div>
+                <div class="card">
+                    <h2 class="text-2xl font-bold mb-4">Saved Contacts</h2>
+                    <div id="contacts-list-pwa" class="space-y-3 max-h-48 overflow-y-auto"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="pwa-content-page" id="page-audio">
+             <div class="space-y-8">
+                <div class="card">
+                    <h2 class="text-2xl font-bold mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-microphone-lines" style="color: var(--accent-color);"></i> Discreet Audio
+                    </h2>
+                    <div class="space-y-3">
+                        <button id="btn-start-record-pwa" class="btn-record">
+                            <i class="fa-solid fa-circle-dot"></i> Start Recording
+                        </button>
+                        <button id="btn-stop-record-pwa" class="btn-record">
+                            <i class="fa-solid fa-stop"></i> Stop Recording
+                        </button>
+                        <div id="record-status-pwa"></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <h2 class="text-2xl font-bold mb-3 mt-6">Audio Recordings</h2>
+                    <div id="audio-list-pwa" class="space-y-3 max-h-48 overflow-y-auto"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="pwa-content-page" id="page-timer">
+            <div class="card">
+                <h2 class="text-2xl font-bold mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-stopwatch" style="color: var(--accent-color);"></i>
+                    Safety Follow Timer
+                </h2>
+                <div class="space-y-3">
+                    <select id="timer-duration-pwa-page" class="form-select">
+                        <option value="5">5 Minutes</option>
+                        <option value="15">15 Minutes</option>
+                        <option value="30">30 Minutes</option>
+                        <option value="60">1 Hour</option>
+                    </select>
+                    <button id="btn-start-timer-pwa-page" class="btn-timer">
+                        <i class="fa-solid fa-play"></i>
+                        Start Timer
+                    </button>
+                    <button id="btn-cancel-timer-pwa-page" class="btn-timer" style="display: none;">
+                        <i class="fa-solid fa-stop"></i>
+                        Cancel Timer
+                    </button>
+                    <div id="timer-status-pwa-page" class="timer-status"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="pwa-content-page" id="page-share">
+            <div class="card">
+                <h2 class="text-2xl font-bold mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-person-walking-line-arrow-right" style="color: var(--accent-color);"></i>
+                    Share My Location
+                </h2>
+                <div class="space-y-3">
+                    <select id="share-duration-pwa-page" class="form-select">
+                        <option value="15">For 15 Minutes</option>
+                        <option value="30">30 Minutes</option>
+                        <option value="60">For 1 Hour</option>
+                        <option value="180">For 3 Hours</option>
+                    </select>
+                    <button id="btn-start-share-pwa-page" class="btn-timer">
+                        <i class="fa-solid fa-play"></i>
+                        Start Sharing
+                    </button>
+                    <button id="btn-cancel-share-pwa-page" class="btn-timer" style="display: none;">
+                        <i class="fa-solid fa-stop"></i>
+                        Stop Sharing
+                    </button>
+                    <div id="share-status-pwa-page" class="timer-status"></div>
+                </div>
+            </div>
+        </div>
+        <div class="pwa-content-page" id="page-escape">
+            <div class="card">
+                <h2 class="text-2xl font-bold mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-person-walking-arrow-right" style="color: var(--accent-color);"></i> Discreet Escape
+                </h2>
+                <div class="space-y-4">
+                    <input type="text" id="fake-caller-name" class="form-input" placeholder="Caller Name (e.g., Rupa)">
+                    <input type="text" id="fake-caller-number" class="form-input" placeholder="Caller Number (e.g., 1234567890)">
+                    <select id="fake-caller-voice" class="form-input">
+                        <option value="female">Female Voice</option>
+                        <option value="male">Male Voice</option>
+                    </select>
+                    <select id="fake-call-timer" class="form-input">
+                        <option value="5000">In 5 seconds</option>
+                        <option value="15000">In 15 seconds</option>
+                        <option value="30000">In 30 seconds</option>
+                        <option value="60000">In 1 minute</option>
+                    </select>
+                    <button id="btn-start-fake-call" class="w-full text-lg font-bold py-3 px-4 rounded-lg text-white transition hover:opacity-90" style="background-color: var(--accent-color);">
+                        Schedule Call
+                    </button>
+                    <div id="fake-call-status" class="mt-4 text-center h-5 font-medium" style="color: var(--text-on-dark); opacity: 0.8;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="pwa-content-page" id="page-helplines">
+            <div class="card">
+                <h2 class="text-3xl font-bold mb-6 text-center font-display" style="font-family: 'Playfair Display', serif;">Helplines (India)</h2>
+                <ul class="max-w-md mx-auto">
+                    <li class="helpline-item"><span>National Emergency</span><a href="tel:112">112</a></li>
+                    <li class="helpline-item"><span>Police</span><a href="tel:100">100</a></li>
+                    <li class="helpline-item"><span>Fire</span><a href="tel:101">101</a></li>
+                    <li class="helpline-item"><span>Ambulance</span><a href="tel:102">102</a></li>
+                    <li class="helpline-item"><span>Women Helpline</span><a href="tel:1091">1091</a></li>
+                    <li class="helpline-item"><span>Women (Domestic Abuse)</span><a href="tel:181">181</a></li>
+                    <li class="helpline-item"><span>Child Helpline</span><a href="tel:1098">1098</a></li>
+                    <li class="helpline-item"><span>Senior Citizen Helpline</span><a href="tel:14567">14567</a></li>
+                    <li class="helpline-item"><span>Cyber Crime Helpline</span><a href="tel:1930">1930</a></li>
+                </ul>
+            </div>
+        </div>
+
+    </div> <audio id="ringtone-audio" src="ringtone.mp3" loop preload="auto"></audio>
+    <audio id="fake-call-voice-female" src="fake-call-audio-female.mp3" preload="auto"></audio>
+    <audio id="fake-call-voice-male" src="fake-call-audio-male.mp3" preload="auto"></audio>
+
+    <div id="fake-call-screen" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background-color: #111; z-index: 9998; color: white; flex-direction: column; justify-content: space-between; align-items: center; padding: 5rem 2rem;">
+        <div class="text-center animate-pulse">
+            <p id="fake-call-caller-name" class="text-4xl font-bold font-display">Mom</p>
+            <p class="text-xl opacity-80 mt-2">Incoming call...</p>
+        </div>
+        <div class="flex justify-between w-full max-w-xs">
+            <div class="text-center">
+                <button id="btn-decline-call" class="w-20 h-20 rounded-full flex items-center justify-center text-3xl" style="background-color: #E74C3C;">
+                    <i class="fa-solid fa-phone-slash"></i>
+                </button>
+                <p class="mt-2 text-sm opacity-80">Decline</p>
+            </div>
+            <div class="text-center">
+                <button id="btn-accept-call" class="w-20 h-20 rounded-full flex items-center justify-center text-3xl" style="background-color: #2ECC71;">
+                    <i class="fa-solid fa-phone"></i>
+                </button>
+                <p class="mt-2 text-sm opacity-80">Accept</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="fake-in-call-screen" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background-color: #000; z-index: 9999; color: white; flex-direction: column; justify-content: space-between; align-items: center; padding-top: 5rem; padding-bottom: 3rem;">
+        <div class="text-center flex flex-col items-center">
+            <div class="w-28 h-28 rounded-full flex items-center justify-center mb-6" style="background: linear-gradient(180deg, #E0C3FC 0%, #8E2DE2 100%);">
+                <i class="fa-solid fa-user text-6xl text-white" style="opacity: 0.8;"></i>
+            </div>
+            <p id="in-call-caller-name" class="text-4xl font-bold font-display">Rupa</p>
+            <p id="in-call-caller-number" class="text-lg opacity-90 mt-2">1234567890</p>
+            <p id="in-call-timer" class="text-lg opacity-90 mt-1">00:00</p>
+        </div>
+        <div class="w-full max-w-xs grid grid-cols-3 gap-y-8" id="in-call-options">
+            <div class="in-call-button"><i class="fa-solid fa-record-vinyl"></i><span>Record</span></div>
+            <div class="in-call-button"><i class="fa-solid fa-video"></i><span>Video</span></div>
+            <div class="in-call-button"><i class="fa-solid fa-user-plus"></i><span>Add call</span></div>
+            <div class="in-call-button"><i class="fa-solid fa-volume-high"></i><span>Speaker</span></div>
+            <div class="in-call-button"><i class="fa-solid fa-table-cells"></i><span>Dialpad</span></div>
+            <div classV="in-call-button"><i class="fa-solid fa-microphone-slash"></i><span>Mute</span></div>
+        </div>
+        <div class="text-center">
+            <button id="btn-hang-up" class="w-20 h-20 rounded-full flex items-center justify-center text-3xl" style="background-color: #E74C3C;">
+                <i class="fa-solid fa-phone-slash"></i>
+            </button>
+        </div>
+    </div>
+    <footer class="w-full mt-16 py-8 website-footer" style="background-color: var(--card-color); border-top: 1px solid var(--border-color);">
+        <div class="max-w-5xl mx-auto px-4 md:px-8 text-center">
+            <p class="text-base font-semibold mb-2" style="color: var(--text-on-dark);">
+                WhistleStop Emergency Alert System
+            </p>
+            <p class="text-sm" style="color: var(--text-on-dark); opacity: 0.7;">
+                 A Design Capstone Project
+            </p>
+        </div>
+    </footer>
+
+    <nav class="pwa-bottom-nav">
+        <button class="pwa-nav-btn" data-page="page-audio">
+            <i class="fa-solid fa-microphone-lines"></i>
+            <span>Audio</span>
+        </button>
+        <button class="pwa-nav-btn" data-page="page-contacts">
+            <i class="fa-solid fa-users"></i>
+            <span>Contacts</span>
+        </button>
+        <button class="pwa-nav-btn" data-page="page-timer">
+            <i class="fa-solid fa-stopwatch"></i>
+            <span>Timer</span>
+        </button>
+        <button class="pwa-nav-btn-sos is-active" data-page="page-home">
+            <i class="fa-solid fa-bell"></i>
+        </button>
+        <button class="pwa-nav-btn" data-page="page-share">
+            <i class="fa-solid fa-street-view"></i>
+            <span>Share</span>
+        </button>
+        <button class="pwa-nav-btn" data-page="page-escape">
+            <i class="fa-solid fa-phone"></i> <span>Escape</span>
+        </button>
+        <button class="pwa-nav-btn" data-page="page-helplines">
+            <i class="fa-solid fa-hand-holding-medical"></i>
+            <span>Helplines</span>
+        </button>
+    </nav>
+    <script>
+        // --- CONFIGURATION ---
+        const BACKEND_URL = 'https://pratirupa.pythonanywhere.com'; // UPDATED
+
+        // --- ALL ORIGINAL DOM ELEMENTS (WEBSITE) ---
+        const sosButton = document.getElementById('sos-button');
+        const statusContainer = document.getElementById('status-container');
+        const safetyTipContentWeb = document.getElementById('safety-tip-content-web'); // Renamed
+
+        // ** NOTE: These are no longer used by the website view, only PWA **
+        const contactForm = document.getElementById('contact-form');
+        const contactFormStatus = document.getElementById('contact-form-status');
+        const contactsList = document.getElementById('contacts-list');
+
+        // --- NEW PWA-TAB DOM ELEMENTS ---
+        const contactFormPWA = document.getElementById('contact-form-pwa');
+        const contactFormStatusPWA = document.getElementById('contact-form-status-pwa');
+        const contactsListPWA = document.getElementById('contacts-list-pwa');
+        const btnStartRecordPWA = document.getElementById('btn-start-record-pwa');
+        const btnStopRecordPWA = document.getElementById('btn-stop-record-pwa');
+        const recordStatusPWA = document.getElementById('record-status-pwa');
+        const audioListPWA = document.getElementById('audio-list-pwa');
+
+        const safetyTipContentPWA = document.getElementById('safety-tip-content-pwa'); // New for PWA
+
+        // --- TIMER DOM ELEMENTS ---
+        const timerDurationPWA = document.getElementById('timer-duration-pwa-page');
+        const btnStartTimerPWA = document.getElementById('btn-start-timer-pwa-page');
+        const btnCancelTimerPWA = document.getElementById('btn-cancel-timer-pwa-page');
+        const timerStatusPWA = document.getElementById('timer-status-pwa-page');
+
+        let followTimerInterval = null;
+        let followTimerExpiry = null;
+
+        // --- LIVE SHARE DOM ELEMENTS ---
+        const shareDurationPWA = document.getElementById('share-duration-pwa-page');
+        const btnStartSharePWA = document.getElementById('btn-start-share-pwa-page');
+        const btnCancelSharePWA = document.getElementById('btn-cancel-share-pwa-page');
+        const shareStatusPWA = document.getElementById('share-status-pwa-page');
+
+        let liveShareToken = null;
+        let locationWatcherId = null;
+
+        let mediaRecorder = null;
+        let audioChunks = [];
+        let recordingStartTime;
+        let recordingTimerInterval;
+
+        // --- FAKE CALL DOM ELEMENTS ---
+        const fakeCallTimer = document.getElementById('fake-call-timer');
+        const fakeCallerName = document.getElementById('fake-caller-name');
+        const fakeCallerNumber = document.getElementById('fake-caller-number');
+        const fakeCallerVoice = document.getElementById('fake-caller-voice');
+        const fakeCallStatus = document.getElementById('fake-call-status');
+        const fakeCallScreen = document.getElementById('fake-call-screen');
+        const fakeCallCallerName = document.getElementById('fake-call-caller-name');
+        const ringtoneAudio = document.getElementById('ringtone-audio');
+        const fakeInCallScreen = document.getElementById('fake-in-call-screen');
+        const inCallCallerName = document.getElementById('in-call-caller-name');
+        const inCallCallerNumber = document.getElementById('in-call-caller-number');
+        const inCallTimer = document.getElementById('in-call-timer');
+        const fakeCallVoiceFemale = document.getElementById('fake-call-voice-female');
+        const fakeCallVoiceMale = document.getElementById('fake-call-voice-male');
+        const btnStartFakeCall = document.getElementById('btn-start-fake-call');
+        let fakeCallTimerId = null;
+        let inCallTimerId = null;
+        let callStartTime;
+
+        const safetyTips = [
+            "Trust your instincts. If a situation or person makes you uncomfortable, leave immediately.",
+            "Always let a friend or family member know your plans and where you're going.",
+            "Be aware of your surroundings, especially when walking alone or at night."
+        ];
+        let currentTipIndex = 0;
+
+        // --- APPLICATION STATE ---
+        let userLocation = null;
+        let isSendingAlert = false;
+        const token = localStorage.getItem('whistlestop_token');
+
+        // --- MAP INITIALIZATION ---
+        let map; let userMarker;
+        const mapIcon = L.icon({
+            iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png', iconSize: [25, 41], iconAnchor: [12, 41],
+            popupUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png', shadowSize: [41, 41]
+        });
+        function initializeMap(lat, lon) { if (map) { map.setView([lat, lon], 16); userMarker.setLatLng([lat, lon]); } else { map = L.map('map').setView([lat, lon], 16); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map); userMarker = L.marker([lat, lon], {icon: mapIcon}).addTo(map).bindPopup('Your Location').openPopup(); } }
+
+        // --- CORE LOGIC (REUSABLE FUNCTIONS) ---
+        function updateStatus(message, type = 'info') {
+            let colorClass = 'text-secondary';
+            let content = `<p>${message}</p>`;
+            if (type === 'success') colorClass = 'text-green-400';
+            if (type === 'error') colorClass = 'text-red-400';
+            if (type === 'info') colorClass = 'text-gray-400';
+            if (type === 'loading') content = `<div class="spinner"></div><p>${message}</p>`;
+            if (statusContainer) statusContainer.className = `mt-6 text-lg font-medium h-6 flex justify-center items-center gap-3 ${colorClass}`;
+            if (statusContainer) statusContainer.innerHTML = content;
+        }
+
+        function getLocation() { if (!navigator.geolocation) { updateStatus("Geolocation is not supported.", 'error'); return; } updateStatus("Finding your location...", 'loading'); navigator.geolocation.getCurrentPosition( (position) => { userLocation = { latitude: position.coords.latitude, longitude: position.coords.longitude }; if (!token) { updateStatus("Please log in to send alerts.", 'info'); } else { updateStatus("Ready to send alert.", 'info'); } initializeMap(userLocation.latitude, userLocation.longitude); }, () => { updateStatus("Could not get location.", 'error'); initializeMap(20.2961, 85.8245); }, { enableHighAccuracy: true } ); }
+
+        // ** MODIFICATION: This function is now ONLY used by the PWA tab **
+        async function fetchAndDisplayContacts() {
+            if (!token) {
+                const noLoginMsg = '<p class="text-center" style="color: var(--text-on-dark); opacity: 0.7;">Please log in to view contacts.</p>';
+                if (contactsListPWA) contactsListPWA.innerHTML = noLoginMsg;
+                return;
+            }
+            try {
+                const response = await fetch(`${BACKEND_URL}/get_contacts`, { headers: { 'Authorization': `Bearer ${token}` } });
+                if (response.status === 401) { localStorage.clear(); window.location.href = '/login.html'; return; }
+                if (!response.ok) throw new Error('Failed to fetch contacts from server.');
+                const contacts = await response.json();
+
+                const processList = (listElement) => {
+                    if (!listElement) return;
+                    listElement.innerHTML = '';
+                    if (contacts.length === 0) {
+                        listElement.innerHTML = '<p class="text-center" style="color: var(--text-on-dark); opacity: 0.7;">No contacts added yet.</p>';
+                        return;
+                    }
+                    contacts.forEach(contact => {
+                        const contactElement = document.createElement('div');
+                        contactElement.className = 'contact-item flex justify-between items-center p-3';
+                        contactElement.innerHTML = `<div><p class="font-semibold" style="color: var(--text-on-dark);">${contact.name}</p><p class="text-sm">${contact.phone}</p></div><button class="delete-btn text-gray-400 hover:text-red-500 transition"><i class="fa-solid fa-trash-can"></i></button>`;
+                        contactElement.querySelector('.delete-btn').addEventListener('click', (e) => { e.stopPropagation(); deleteContact(contact.phone, contactElement); });
+                        listElement.appendChild(contactElement);
+                    });
+                };
+
+                processList(contactsListPWA); // For PWA tab
+
+            } catch (error) { updateStatus(`Server offline. Run 'python app.py'`, 'error'); console.error("Error fetching contacts:", error); }
+        }
+
+        async function deleteContact(phone, element) {
+            element.classList.add('deleting');
+            await new Promise(resolve => setTimeout(resolve, 300));
+            try {
+                const response = await fetch(`${BACKEND_URL}/delete_contact`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({ phone })
+                });
+                if (!response.ok) throw new Error('Server error on delete');
+                await fetchAndDisplayContacts(); // This will refresh PWA list
+            } catch (error) { alert('Failed to delete contact.'); element.classList.remove('deleting'); }
+        }
+
+        // ** MODIFICATION: This function is now ONLY used by the PWA tab **
+        async function handleAddContact(event, isPWA = false) {
+            event.preventDefault();
+
+            // This function now ONLY handles the PWA form
+            const form = contactFormPWA;
+            const statusEl = contactFormStatusPWA;
+
+            if (!statusEl) return;
+            statusEl.innerHTML = '';
+
+            if (!token) {
+                statusEl.innerHTML = `<p style="color: var(--text-red);">Please log in to add contacts.</p>`;
+                setTimeout(() => { statusEl.innerHTML = ''; }, 4000);
+                return;
+            }
+
+            const name = form['contact-name'].value.trim();
+            const phone = form['contact-phone'].value.trim();
+            const phoneDigits = phone.replace(/\D/g, "");
+
+            if (phoneDigits.length < 12 || phoneDigits.length > 12) {
+                statusEl.innerHTML = `<p style="color: var(--text-red);">Please enter a valid phone number.</p>`;
+                setTimeout(() => { statusEl.innerHTML = ''; }, 4000);
+                return;
+            }
+            try {
+                const response = await fetch(`${BACKEND_URL}/add_contact`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({ name, phone })
+                });
+                if (response.ok) {
+                    await fetchAndDisplayContacts(); // Refreshes PWA list
+                    form.reset();
+                    confetti({ particleCount: 150, spread: 90, origin: { y: 0.6 } });
+                    statusEl.innerHTML = `<p style="color: var(--text-on-dark); opacity: 0.8;">Contact added!</p>`;
+                    setTimeout(() => statusEl.innerHTML = '', 3000);
+                    return;
+                }
+                let errorMessage = 'Failed to add contact.';
+                try {
+                    const result = await response.json();
+                    if (result.message) { errorMessage = result.message; }
+                    else if (response.status === 409) { errorMessage = 'This contact is already in your saved contacts.'; }
+                } catch (jsonError) { errorMessage = `Server error: ${response.statusText}`; }
+                throw new Error(errorMessage);
+            } catch (error) {
+                statusEl.innerHTML = `<p style="color: var(--text-red);">${error.message}</p>`;
+                setTimeout(() => { statusEl.innerHTML = ''; }, 4000);
+            }
+        }
+
+        async function handleSOS() {
+            if (!token) { updateStatus("Please log in to send an alert.", 'error'); return; }
+            if (isSendingAlert || !userLocation) { updateStatus("Location not available.", 'error'); return; }
+            if (navigator.vibrate) navigator.vibrate(100);
+            isSendingAlert = true; updateStatus("Sending alerts...", 'loading');
+            sosButton.style.animation = 'none';
+            try {
+                const response = await fetch(`${BACKEND_URL}/sos`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify(userLocation)
+                });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.message);
+                updateStatus(result.message, 'success');
+            } catch (error) { updateStatus(error.message, 'error');
+            } finally {
+                setTimeout(() => {
+                    isSendingAlert = false;
+                    sosButton.style.animation = 'prominentPulse 2s infinite ease-in-out';
+                    updateStatus("Ready to send alert.", 'info');
+                }, 5000);
+            }
+        }
+
+        function rotateSafetyTip() {
+             if (safetyTips.length === 0) return;
+
+             const tip = `"${safetyTips[currentTipIndex]}"`;
+
+             if (safetyTipContentWeb) {
+                 safetyTipContentWeb.style.opacity = 0;
+                 setTimeout(() => {
+                     safetyTipContentWeb.textContent = tip;
+                     safetyTipContentWeb.style.opacity = 1;
+                 }, 400);
+             }
+             if (safetyTipContentPWA) {
+                 safetyTipContentPWA.style.opacity = 0;
+                 setTimeout(() => {
+                     safetyTipContentPWA.textContent = tip;
+                     safetyTipContentPWA.style.opacity = 1;
+                 }, 400);
+             }
+
+             currentTipIndex = (currentTipIndex + 1) % safetyTips.length;
+         }
+
+        // --- AUDIO RECORDER LOGIC (REUSABLE) ---
+        async function startRecording(isPWA = false) {
+             const startBtn = isPWA ? btnStartRecordPWA : null;
+             const stopBtn = isPWA ? btnStopRecordPWA : null;
+             const statusEl = isPWA ? recordStatusPWA : null;
+             const localAudioList = isPWA ? audioListPWA : null;
+
+             if (!startBtn || !stopBtn || !statusEl) return;
+
+             try {
+                 const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                 mediaRecorder = new MediaRecorder(stream);
+                 mediaRecorder.start();
+                 audioChunks = [];
+                 recordingStartTime = new Date();
+                 startBtn.style.display = 'none';
+                 stopBtn.style.display = 'flex';
+                 stopBtn.classList.add('recording');
+
+                 clearInterval(recordingTimerInterval);
+                 recordingTimerInterval = setInterval(() => {
+                     const seconds = Math.floor((new Date() - recordingStartTime) / 1000);
+                     statusEl.textContent = `Recording... ${seconds}s`;
+                 }, 1000);
+                 mediaRecorder.addEventListener("dataavailable", event => { audioChunks.push(event.data); });
+                 mediaRecorder.addEventListener("stop", () => {
+                     const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                     const audioUrl = URL.createObjectURL(audioBlob);
+                     const recordingItem = document.createElement('div');
+                     recordingItem.className = 'audio-item';
+                     const now = new Date();
+                     const timestamp = `${now.toLocaleDateString()} ${now.toLocaleTimeString()}`;
+                     const fileName = `Recording_${now.getTime()}.webm`;
+                     recordingItem.innerHTML = `<div class="audio-item-info"><p>${fileName}</p><span>${timestamp}</span><audio src="${audioUrl}" controls></audio></div><a href="${audioUrl}" download="${fileName}" title="Download"><i class="fa-solid fa-download"></i></a><button class="btn-delete-audio" title="Delete"><i class="fa-solid fa-trash-can"></i></button>`;
+
+                     const deleteBtn = recordingItem.querySelector('.btn-delete-audio');
+                     if (deleteBtn) {
+                         deleteBtn.addEventListener('click', () => {
+                             URL.revokeObjectURL(audioUrl);
+                             recordingItem.remove();
+                         });
+                     }
+
+                     if (localAudioList) localAudioList.prepend(recordingItem);
+
+                     startBtn.style.display = 'flex';
+                     stopBtn.style.display = 'none';
+                     stopBtn.classList.remove('recording');
+                     clearInterval(recordingTimerInterval);
+                     statusEl.textContent = "Recording saved.";
+                     setTimeout(() => statusEl.textContent = "", 2000);
+                     stream.getTracks().forEach(track =>track.stop());
+                 });
+             } catch (err) { if (statusEl) statusEl.textContent = "Permission denied."; console.error("Audio permission error:", err); }
+         }
+        function stopRecording() {
+            if (mediaRecorder) { mediaRecorder.stop(); }
+        }
+
+        // --- FOLLOW TIMER LOGIC ---
+        function updateFollowTimerUI(isPWA = false) {
+            const timerStatus = isPWA ? timerStatusPWA : null; // Only PWA
+            if (!timerStatus) return;
+
+            if (followTimerExpiry) {
+                const now = new Date().getTime();
+                const distance = followTimerExpiry - now;
+
+                if (distance < 0) {
+                    clearInterval(followTimerInterval);
+                    followTimerInterval = null;
+                    followTimerExpiry = null;
+
+                    if(timerStatusPWA) {
+                        timerStatusPWA.textContent = "Time's up! Sending alert...";
+                        timerStatusPWA.style.color = 'var(--text-red)';
+                    }
+
+                    handleSOS();
+
+                    resetFollowTimerUI(true);
+                    return;
+                }
+
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+                const timeString = `Alerting in ${minutes}m ${seconds}s`;
+
+                if(timerStatusPWA) {
+                    timerStatusPWA.textContent = timeString;
+                    timerStatusPWA.style.color = 'var(--text-on-dark)';
+                }
+            }
+        }
+
+        function resetFollowTimerUI(isPWA) {
+            const startBtn = isPWA ? btnStartTimerPWA : null;
+            const cancelBtn = isPWA ? btnCancelTimerPWA : null;
+            const durationSelect = isPWA ? timerDurationPWA : null;
+            const timerStatus = isPWA ? timerStatusPWA : null;
+
+            if (startBtn) startBtn.style.display = 'flex';
+            if (cancelBtn) cancelBtn.style.display = 'none';
+            if (durationSelect) durationSelect.disabled = false;
+            if (timerStatus) {
+                timerStatus.textContent = '';
+                timerStatus.style.color = 'var(--text-on-dark)';
+            }
+
+            clearInterval(followTimerInterval);
+            followTimerInterval = null;
+            followTimerExpiry = null;
+        }
+
+        async function startFollowTimer(isPWA = false) {
+            if (followTimerInterval) return;
+
+            const durationSelect = isPWA ? timerDurationPWA : null;
+            const timerStatus = isPWA ? timerStatusPWA : null;
+            if (!durationSelect || !timerStatus) return; // Exit if elements don't exist
+
+            const duration = parseInt(durationSelect.value, 10);
+
+            try {
+                timerStatus.textContent = 'Notifying contacts...';
+                const response = await fetch(`${BACKEND_URL}/start_follow`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ duration })
+                });
+                if (!response.ok) throw new Error('Failed to notify contacts.');
+
+                followTimerExpiry = new Date().getTime() + duration * 60 * 1000;
+
+                if (isPWA) {
+                    if (btnStartTimerPWA) btnStartTimerPWA.style.display = 'none';
+                    if (btnCancelTimerPWA) btnCancelTimerPWA.style.display = 'flex';
+                    if (timerDurationPWA) timerDurationPWA.disabled = true;
+                }
+
+                followTimerInterval = setInterval(() => {
+                    updateFollowTimerUI(true);
+                }, 1000);
+
+                updateFollowTimerUI(isPWA);
+
+            } catch (error) {
+                timerStatus.textContent = error.message;
+                timerStatus.style.color = 'var(--text-red)';
+            }
+        }
+
+        async function cancelFollowTimer(isPWA = false) {
+            if (!followTimerInterval) return;
+
+            const timerStatus = isPWA ? timerStatusPWA : null;
+            if (!timerStatus) return;
+
+            timerStatus.textContent = 'Notifying contacts...';
+
+            try {
+                const response = await fetch(`${BACKEND_URL}/cancel_follow`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (!response.ok) throw new Error('Failed to notify.');
+
+                const successMessage = 'Canceled. All clear!';
+                if(timerStatusPWA) {
+                    timerStatusPWA.textContent = successMessage;
+                    timerStatusPWA.style.color = '#2ECC71';
+                }
+
+                resetFollowTimerUI(true);
+
+                setTimeout(() => {
+                    if(timerStatusPWA) timerStatusPWA.textContent = '';
+                }, 3000);
+
+            } catch (error) {
+                 if(timerStatusPWA) {
+                    timerStatusPWA.textContent = error.message;
+                    timerStatusPWA.style.color = 'var(--text-red)';
+                }
+            }
+        }
+        // --- END FOLLOW TIMER LOGIC ---
+
+
+        // --- FAKE CALL LOGIC ---
+        function startInCallTimer() {
+            callStartTime = Date.now();
+            inCallTimerId = setInterval(() => {
+                const elapsed = Date.now() - callStartTime;
+                const totalSeconds = Math.floor(elapsed / 1000);
+                const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
+                const seconds = String(totalSeconds % 60).padStart(2, '0');
+                if(inCallTimer) inCallTimer.textContent = `${minutes}:${seconds}`;
+            }, 1000);
+        }
+        function startFakeCall() {
+            ringtoneAudio.pause(); ringtoneAudio.currentTime = 0;
+            if (navigator.vibrate) { navigator.vibrate(0); }
+            if (fakeCallScreen) fakeCallScreen.style.display = 'none';
+            if (fakeInCallScreen) fakeInCallScreen.style.display = 'flex';
+            const callerName = fakeCallerName.value.trim() || 'Rupa';
+            const callerNumber = fakeCallerNumber.value.trim() || '1234567890';
+            if(inCallCallerName) inCallCallerName.textContent = callerName;
+            if(inCallCallerNumber) inCallCallerNumber.textContent = callerNumber;
+            const selectedVoice = fakeCallerVoice.value;
+            if (selectedVoice === 'male') { fakeCallVoiceMale.play().catch(e => console.log("Male call audio play failed.", e));
+            } else { fakeCallVoiceFemale.play().catch(e => console.log("Female call audio play failed.", e)); }
+            if(inCallTimer) inCallTimer.textContent = '00:00';
+            startInCallTimer();
+        }
+        function triggerFakeCall() {
+            const callerName = fakeCallerName.value.trim() || 'Rupa';
+            if(fakeCallCallerName) fakeCallCallerName.textContent = callerName;
+            if (fakeCallScreen) fakeCallScreen.style.display = 'flex';
+            ringtoneAudio.play().catch(e => console.log("Audio play failed."));
+            if (navigator.vibrate) { navigator.vibrate([1000, 500, 1000, 500, 1000, 500]); }
+            document.getElementById('btn-accept-call')?.addEventListener('click', startFakeCall);
+            document.getElementById('btn-decline-call')?.addEventListener('click', endFakeCall);
+            document.getElementById('btn-hang-up')?.addEventListener('click', endFakeCall);
+        }
+        function endFakeCall() {
+            if (fakeCallScreen) fakeCallScreen.style.display = 'none';
+            if (fakeInCallScreen) fakeInCallScreen.style.display = 'none';
+            ringtoneAudio.pause(); ringtoneAudio.currentTime = 0;
+            fakeCallVoiceFemale.pause(); fakeCallVoiceFemale.currentTime = 0;
+            fakeCallVoiceMale.pause(); fakeCallVoiceMale.currentTime = 0;
+            if (navigator.vibrate) { navigator.vibrate(0); }
+            if (fakeCallTimerId) { clearTimeout(fakeCallTimerId); fakeCallTimerId = null; }
+            if (inCallTimerId) { clearInterval(inCallTimerId); inCallTimerId = null; }
+            if(fakeCallStatus) fakeCallStatus.textContent = "";
+            if(inCallCallerNumber) inCallCallerNumber.textContent = "";
+        }
+        function scheduleFakeCall() {
+            if (fakeCallTimerId) { clearTimeout(fakeCallTimerId); }
+            const timerValue = parseInt(fakeCallTimer.value, 10);
+            const seconds = timerValue / 1000;
+            if (fakeCallStatus) fakeCallStatus.textContent = `Call scheduled in ${seconds}s...`;
+            fakeCallTimerId = setTimeout(() => {
+                triggerFakeCall();
+                if (fakeCallStatus) fakeCallStatus.textContent = "";
+            }, timerValue);
+        }
+
+        // --- *** NEW LIVE SHARE FUNCTIONS *** ---
+
+        function setLiveShareUIActive(isActive) {
+            if (isActive) {
+                if(btnStartSharePWA) btnStartSharePWA.style.display = 'none';
+                if(btnCancelSharePWA) btnCancelSharePWA.style.display = 'flex';
+                if(shareDurationPWA) shareDurationPWA.disabled = true;
+            } else {
+                if(btnStartSharePWA) btnStartSharePWA.style.display = 'flex';
+                if(btnCancelSharePWA) btnCancelSharePWA.style.display = 'none';
+                if(shareDurationPWA) shareDurationPWA.disabled = false;
+            }
+        }
+
+        async function startLiveShare(isPWA = false) {
+            const durationSelect = isPWA ? shareDurationPWA : null;
+            const statusEl = isPWA ? shareStatusPWA : null;
+            if (!durationSelect || !statusEl) return;
+
+            if (!userLocation) {
+                if(statusEl) statusEl.textContent = "Cannot get your location.";
+                return;
+            }
+            if (locationWatcherId) {
+                navigator.geolocation.clearWatch(locationWatcherId);
+            }
+
+            if(statusEl) statusEl.textContent = 'Notifying contacts...';
+            const duration = durationSelect.value;
+
+            try {
+                const response = await fetch(`${BACKEND_URL}/start_live_share`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({
+                        duration: duration,
+                        latitude: userLocation.latitude,
+                        longitude: userLocation.longitude
+                    })
+                });
+                const data = await response.json();
+                if (!data.share_token) throw new Error(data.message);
+
+                liveShareToken = data.share_token;
+
+                if(shareStatusPWA) shareStatusPWA.textContent = 'Live share started!';
+
+                setLiveShareUIActive(true);
+
+                // Start the watcher
+                locationWatcherId = navigator.geolocation.watchPosition(
+                    updateLocationOnServer,
+                    handleLocationError,
+                    { enableHighAccuracy: true }
+                );
+
+            } catch (err) {
+                if(statusEl) statusEl.textContent = err.message;
+            }
+        }
+
+        function updateLocationOnServer(position) {
+            const newLocation = {
+                latitude: position.coords.latitude,
+                longitude: position.coords.longitude
+            };
+            console.log('Location updated, sending to server...');
+
+            if (map) {
+                userLocation = newLocation;
+                userMarker.setLatLng([newLocation.latitude, newLocation.longitude]);
+            }
+
+            if (!liveShareToken) return; // Share was already stopped
+
+            fetch(`${BACKEND_URL}/update_live_location`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                body: JSON.stringify({
+                    share_token: liveShareToken,
+                    latitude: newLocation.latitude,
+                    longitude: newLocation.longitude
+                })
+            });
+        }
+
+        function handleLocationError(error) {
+            console.error("Geolocation watch error:", error.message);
+            if(shareStatusPWA) shareStatusPWA.textContent = "Location tracking failed.";
+        }
+
+        async function stopLiveShare() {
+            if (locationWatcherId) {
+                navigator.geolocation.clearWatch(locationWatcherId);
+                locationWatcherId = null;
+            }
+
+            liveShareToken = null;
+            setLiveShareUIActive(false); // Update UI immediately
+
+            if(shareStatusPWA) shareStatusPWA.textContent = 'Notifying contacts...';
+
+            try {
+                const response = await fetch(`${BACKEND_URL}/stop_live_share`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (!response.ok) throw new Error('Failed to notify.');
+
+                if(shareStatusPWA) shareStatusPWA.textContent = 'Share stopped!';
+
+            } catch (error) {
+                console.error("Failed to stop share:", error);
+                if(shareStatusPWA) shareStatusPWA.textContent = 'Error stopping share.';
+            }
+
+            setTimeout(() => {
+                if(shareStatusPWA) shareStatusPWA.textContent = '';
+            }, 3000);
+        }
+        // --- *** END OF UPDATED FUNCTION *** ---
+
+
+        // --- INITIALIZATION ---
+        window.addEventListener('load', () => {
+            if (safetyTips.length > 0) {
+                const initialTip = `"${safetyTips[0]}"`;
+                if(safetyTipContentWeb) safetyTipContentWeb.textContent = initialTip;
+                if(safetyTipContentPWA) safetyTipContentPWA.textContent = initialTip;
+            }
+            setInterval(rotateSafetyTip, 8000);
+
+            getLocation();
+
+            // ** MODIFICATION: Only call this for PWA, as website no longer has the list **
+            if (window.matchMedia('(display-mode: standalone)').matches) {
+                 fetchAndDisplayContacts();
+            }
+
+
+            // Website Listeners
+            if(sosButton) sosButton.addEventListener('click', handleSOS);
+
+            // PWA Tab Listeners
+            if(contactFormPWA) contactFormPWA.addEventListener('submit', (e) => handleAddContact(e, true));
+            if(btnStartRecordPWA) btnStartRecordPWA.addEventListener('click', () => startRecording(true));
+            if(btnStopRecordPWA) btnStopRecordPWA.addEventListener('click', stopRecording);
+            if(btnStartFakeCall) btnStartFakeCall.addEventListener('click', scheduleFakeCall);
+            if(btnStartTimerPWA) btnStartTimerPWA.addEventListener('click', () => startFollowTimer(true));
+            if(btnCancelTimerPWA) btnCancelTimerPWA.addEventListener('click', () => cancelFollowTimer(true));
+            if(btnStartSharePWA) btnStartSharePWA.addEventListener('click', () => startLiveShare(true));
+            if(btnCancelSharePWA) btnCancelSharePWA.addEventListener('click', () => stopLiveShare());
+        });
+    </script>
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js').then(reg => console.log('SW registered.')).catch(err => console.log('SW reg failed: ', err));
+            });
+        }
+    </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const token = localStorage.getItem('whistlestop_token');
+            const navAuthLink = document.getElementById('nav-auth-link');
+            const isPWA = window.matchMedia('(display-mode: standalone)').matches;
+
+            // --- **SECURITY CHECK** ---
+            if (!token) {
+                window.location.href = '/login.html';
+                return;
+            }
+
+            // --- **PWA-ONLY UI LOGIC** ---
+            if (isPWA) {
+                const menuBtn = document.getElementById('pwa-menu-btn');
+                const sideMenu = document.getElementById('pwa-side-menu');
+                const menuOverlay = document.getElementById('pwa-menu-overlay');
+
+                // Side Menu Toggle
+                const toggleMenu = () => {
+                    sideMenu.classList.toggle('is-open');
+                    menuOverlay.classList.toggle('is-open');
+                };
+                if(menuBtn) menuBtn.addEventListener('click', toggleMenu);
+                if(menuOverlay) menuOverlay.addEventListener('click', toggleMenu);
+
+                // Bottom Nav Page Switching
+                const navButtons = document.querySelectorAll('.pwa-nav-btn, .pwa-nav-btn-sos');
+                const pages = document.querySelectorAll('.pwa-content-page, .website-content');
+
+                navButtons.forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const pageId = btn.getAttribute('data-page');
+
+                        // Switch active page
+                        pages.forEach(page => {
+                            page.classList.toggle('is-active', page.id === pageId);
+                        });
+
+                        // Switch active button
+                        navButtons.forEach(b => b.classList.remove('is-active'));
+                        btn.classList.add('is-active');
+
+                        // Special case: Re-initialize map if Home page is selected
+                        if (pageId === 'page-home' && userLocation) {
+                            setTimeout(() => {
+                                if (map) map.invalidateSize();
+                                else if (userLocation) initializeMap(userLocation.latitude, userLocation.longitude);
+                            }, 100);
+                        }
+                    });
+                });
+
+                // --- PWA: Set Home Tab to Active by Default ---
+                document.querySelector('.pwa-nav-btn-sos')?.classList.add('is-active');
+                document.getElementById('page-home')?.classList.add('is-active');
+
+            } else {
+                // --- WEBSITE-ONLY LOGIC ---
+                // Update nav bar for website users
+                if (navAuthLink) {
+                    navAuthLink.textContent = 'Profile';
+                    navAuthLink.href = '/profile.html';
+                }
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{
+  "name": "WhistleStop",
+  "short_name": "WhistleStop",
+  "description": "Your Personal Safety Net",
+  "start_url": "/login.html",
+  "display": "standalone",
+  "background_color": "#0D0D0D",
+  "theme_color": "#620808",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/whistlestop-icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "/whistlestop-icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    },
+    {
+      "src": "/whistlestop-icon-maskable-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>App - WhistleStop</title>
+
+    <link rel="manifest" href="/manifest.json">
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@900&family=Lora:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+
+    <style>
+        /* This <style> block is copied from your other pages */
+        :root {
+            --bg-dark: #0D0D0D;
+            --bg-cream: #E7D8C9;
+            --text-red: #721818;
+            --text-cream: #E7D8C9;
+            --text-dark: #0D0D0D;
+            --text-secondary: #4a3f3a;
+            --bg-color: var(--bg-cream);
+            --card-color: var(--bg-dark);
+            --text-primary: var(--text-dark);
+            --text-on-dark: var(--text-cream);
+            --border-color: var(--text-red);
+            --accent-color: var(--text-red);
+            --sos-color: var(--text-red);
+            --sos-glow-color: rgba(98, 8, 8, 0.7);
+        }
+        body {
+            font-family: 'Lora', serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            transition: background-color 0.3s, color 0.3s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        header.app-header {
+             padding-bottom: 0;
+             border-bottom: none;
+         }
+
+        /* MODIFICATION #1 (CSS):
+          - Changed 'font-size' to 1rem (smaller) for mobile.
+          - Added 'flex-shrink: 0' to stop links from squishing.
+        */
+        nav.main-nav a {
+            font-family: 'Playfair Display', serif;
+            font-size: 1rem; /* Was 1.125rem */
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-cream);
+            opacity: 0.7;
+            transition: opacity 0.2s;
+            border-bottom: 2px solid transparent;
+            padding-bottom: 4px;
+            flex-shrink: 0; /* Prevents links from shrinking */
+        }
+
+        /* NEW MEDIA QUERY: Restores original font size on desktop */
+        @media (min-width: 768px) { /* 768px is Tailwind's 'md' breakpoint */
+            nav.main-nav a {
+                font-size: 1.125rem; /* Original size */
+            }
+        }
+
+        nav.main-nav a:hover {
+            opacity: 1;
+        }
+        nav.main-nav a.active {
+            color: var(--text-red);
+            opacity: 1;
+            border-bottom-color: var(--text-red);
+        }
+        .card {
+            background-color: var(--card-color);
+            color: var(--text-on-dark);
+            border-radius: 1.25rem;
+            padding: 2rem;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-color);
+            transition: all 0.3s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+        }
+        .card h2, .card h3 {
+            font-family: 'Playfair Display', serif;
+        }
+        footer {
+            background-color: var(--card-color);
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* Big Button Style */
+        .btn-launch {
+            background-color: var(--accent-color);
+            color: var(--text-on-dark);
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 900;
+            padding: 1.25rem 3rem;
+            border-radius: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            display: inline-block;
+            text-decoration: none;
+            border: none; /* Added for <button> element */
+            cursor: pointer; /* Added for <button> element */
+        }
+        .btn-launch:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        .pwa-icon {
+            font-size: 2.5rem;
+            color: var(--accent-color);
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <header class="relative overflow-hidden app-header" style="background-color: var(--bg-dark);">
+
+        <nav class="main-nav relative z-10 max-w-5xl mx-auto p-4 flex justify-start md:justify-center gap-6 md:gap-10 overflow-x-auto">
+            <a href="index.html">Home</a>
+            <a href="features.html">Features</a>
+            <a href="about.html">About</a>
+            <a href="helplines.html">Helplines</a>
+            <a href="app.html" class="active">App</a>
+            <a href="login.html" id="nav-auth-link">Login</a> </nav>
+        </nav>
+
+        <div class="relative z-10 flex flex-col items-center justify-center text-center pt-4 pb-16 md:pt-6 md:pb-20 px-4">
+            <h1 class="font-display text-4xl md:text-7xl" style="color: var(--text-cream);">
+                WHISTLE<span style="color: var(--text-red);">STOP</span>
+            </h1>
+            <h2 class="text-xs md:text-base font-bold uppercase tracking-widest mt-2" style="color: var(--text-cream); opacity: 0.8;">
+                Your Personal Safety Net
+            </h2>
+        </div>
+
+        <div class="absolute bottom-0 left-0 w-full" style="transform: translateY(1px);">
+            <svg viewBox="0 0 1440 120" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+                <path d="M1440 51.164C1388.7 -3.22 1319.4 -3.614 1272 10.06C1195.8 31.812 1152.6 74.52 1077 88.62C989.032 104.918 933.882 74.346 852 62.012C770.118 49.678 717.062 74.346 648 88.62C578.938 102.894 501.12 95.276 432 68.14C362.88 41.004 292.002 41.004 216 68.14C139.998 95.276 67.89 104.918 0 88.62V120H1440V51.164Z"
+                      fill="#620808"/>
+            </svg>
+        </div>
+    </header>
+
+    <main class="flex-grow" style="padding-top: 5rem;">
+        <div class="max-w-5xl mx-auto p-4 md:p-8">
+            <div class="card">
+
+                <div class="text-center">
+                    <h2 class="text-3xl md:text-4xl font-bold mb-10">Get Instant Access</h2>
+
+                    <button id="btn-install-pwa" class="btn-launch" style="display: inline-block;">
+                        <i class="fa-solid fa-download"></i>
+                        Install The App
+                    </button>
+                </div>
+
+                <div class="max-w-3xl mx-auto mt-16 text-center">
+                    <h3 class="text-2xl font-bold mb-6">For A Better Experience</h3>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 text-left">
+
+                        <div class="flex items-start gap-4">
+                            <i class="fa-solid fa-mobile-screen-button pwa-icon mt-1"></i>
+                            <div>
+                                <h4 class="text-xl font-bold mb-1">Add to Home Screen</h4>
+                                <p style="color: var(--text-on-dark); opacity: 0.8;">
+                                    For one-tap access, add this website to your phone's home screen. It will act just like a native app, giving you instant access to the SOS button when you need it most.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-4">
+                             <i class="fa-solid fa-paper-plane pwa-icon mt-1"></i>
+                            <div>
+                                <h4 class="text-xl font-bold mb-1">Choose Your Alert</h4>
+                                <p style="color: var(--text-on-dark); opacity: 0.8;">
+                                    Our system is being designed to let you choose how your contacts are alerted. Select SMS, Email, an automated Phone Call, or a WhatsApp message for each contact.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-4">
+                             <i class="fa-solid fa-person-walking-arrow-right pwa-icon mt-1"></i>
+                            <div>
+                                <h4 class="text-xl font-bold mb-1">Discreet Escape</h4>
+                                <p style="color: var(--text-on-dark); opacity: 0.8;">
+                                    Get a realistic, automated fake call from "Mom," "Dad," or any custom name to get out of an uncomfortable or unwanted situation safely.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-4">
+                             <i class="fa-solid fa-microphone-lines pwa-icon mt-1"></i>
+                            <div>
+                                <h4 class="text-xl font-bold mb-1">Discreet Audio</h4>
+                                <p style="color: var(--text-on-dark); opacity: 0.8;">
+                                    If you're in an unsafe situation, you can discreetly record audio. The recordings are saved in the app for you to listen to or download later.
+                                </p>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </main>
+    <footer class="w-full mt-16 py-8">
+        <div class="max-w-5xl mx-auto px-4 md:px-8 text-center">
+            <p class="text-base font-semibold mb-2" style="color: var(--text-on-dark);">
+                WhistleStop Emergency Alert System
+            </p>
+            <p class="text-sm" style="color: var(--text-on-dark); opacity: 0.7;">
+                A Design Capstone Project
+            </p>
+        </div>
+    </footer>
+
+
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(registration => {
+                        console.log('ServiceWorker registered: ', registration);
+                    })
+                    .catch(error => {
+                        console.log('ServiceWorker registration failed: ', error);
+                    });
+            });
+        }
+    </script>
+
+    <script>
+        let deferredPrompt; // This variable will hold the install event
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            // Prevent the mini-infobar from appearing
+            e.preventDefault();
+            // Stash the event so it can be triggered later.
+            deferredPrompt = e;
+            console.log('PWA install prompt is available.');
+        });
+
+        // Handle the click on the "Install" button
+        const btnInstall = document.getElementById('btn-install-pwa');
+        if(btnInstall) {
+            btnInstall.addEventListener('click', async () => {
+
+                if (window.matchMedia('(display-mode: standalone)').matches) {
+                    // --- Case 1: User is ALREADY in the standalone app ---
+                    alert('WhistleStop is already running as an app.');
+
+                } else if (deferredPrompt) {
+                    // --- Case 2: App is installable (in-browser) ---
+                    deferredPrompt.prompt();
+                    const { outcome } = await deferredPrompt.userChoice;
+                    if (outcome === 'accepted') {
+                        console.log('User accepted the install prompt');
+                    }
+                    deferredPrompt = null; // Clear it after use
+
+                } else {
+                    // --- Case 3: App is NOT installable (in-browser) ---
+                    // *** MODIFICATION: Using confirm() instead of alert() ***
+                    // This is more reliable as the navigation is tied to the "OK" click.
+                    if (confirm('The app is already installed or your browser does not support installation.')) {
+                        // User clicked "OK"
+                        window.location.href = '/index.html';
+                    }
+                    // if user clicks "Cancel", nothing happens.
+                }
+            });
+        }
+
+        // Listen for the appinstalled event
+        window.addEventListener('appinstalled', () => {
+          console.log('WhistleStop was installed.');
+          deferredPrompt = null;
+        });
+    </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check if the app is running in standalone (PWA) mode
+            if (window.matchMedia('(display-mode: standalone)').matches) {
+                // Find the navigation link that points to 'app.html'
+                const appNavLink = document.querySelector('nav.main-nav a[href="app.html"]');
+                if (appNavLink) {
+                    appNavLink.style.display = 'none';
+                }
+            }
+        });
+    </script>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const token = localStorage.getItem('whistlestop_token');
+        const navAuthLink = document.getElementById('nav-auth-link');
+
+        // Find the "Home" link in the nav bar
+        const navHomeLink = document.querySelector('nav.main-nav a[href="index.html"]');
+
+        // This block ONLY runs if you are logged in
+        if (token && navAuthLink) {
+            // 1. Update the "Login" link to "Profile"
+            navAuthLink.textContent = 'Profile';
+            navAuthLink.href = '/profile.html';
+
+            // 2. Update the "Home" link to point to the main app page
+            if (navHomeLink) {
+                navHomeLink.href = 'app-main.html';
+            }
+        }
+        // If no token exists, this script does nothing, and the page loads normally.
+
+
+        // This part is for the PWA only and won't affect your website
+        if (window.matchMedia('(display-mode: standalone)').matches) {
+            const appNavLink = document.querySelector('nav.main-nav a[href="app.html"]');
+            if (appNavLink) {
+                appNavLink.style.display = 'none';
+            }
+        }
+    });
+</script>
+</body>
+</html>

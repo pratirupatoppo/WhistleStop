@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhistleStop - Personal Safety Net</title>
+    <link rel="manifest" href="/manifest.json">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@900&family=Lora:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-dark: #0D0D0D; --bg-cream: #E7D8C9; --text-red: #721818;
+            --text-cream: #E7D8C9; --text-dark: #0D0D0D; --border-color: var(--text-red);
+            --accent-color: var(--text-red); --card-color: var(--bg-dark);
+            --text-on-dark: var(--text-cream); --bg-color: var(--bg-cream);
+        }
+        body { font-family: 'Lora', serif; background-color: var(--bg-color); color: var(--text-dark); }
+        .font-display { font-family: 'Playfair Display', serif; }
+        
+        /* Header & Nav */
+        .header-landing { background-color: var(--bg-dark); }
+        .nav-landing { /* This is the class for the landing page nav */
+            font-family: 'Playfair Display', serif; font-size: 1.125rem; text-transform: uppercase;
+            letter-spacing: 0.1em; color: var(--text-cream);
+            transition: opacity 0.2s; border-bottom: 2px solid transparent; padding-bottom: 4px;
+        }
+        
+        /* MODIFICATION #1 (CSS):
+          - Changed 'font-size' to 1rem (smaller) for mobile.
+          - Added 'flex-shrink: 0' to stop links from squishing.
+        */
+        nav.main-nav a {
+            font-family: 'Playfair Display', serif;
+            font-size: 1rem; /* Was 1.125rem */
+            text-transform: uppercase;
+            letter-spacing: 0.1em; color: var(--text-cream); opacity: 0.7;
+            transition: opacity 0.2s; border-bottom: 2px solid transparent; padding-bottom: 4px;
+            flex-shrink: 0; /* Prevents links from shrinking */
+        }
+        
+        /* NEW MEDIA QUERY: Restores original font size on desktop */
+        @media (min-width: 768px) { /* 768px is Tailwind's 'md' breakpoint */
+            nav.main-nav a {
+                font-size: 1.125rem; /* Original size */
+            }
+        }
+
+        nav.main-nav a:hover { opacity: 1; }
+        nav.main-nav a.active { color: var(--text-red); opacity: 1; border-bottom-color: var(--text-red); }
+        
+        /* Hero Section */
+        .hero-section {
+            background-color: var(--bg-dark);
+            color: var(--text-cream);
+            padding: 4rem 1rem 8rem 1rem;
+            border-bottom: 4px solid var(--text-red);
+        }
+        /* Button style (if you add another one later) */
+        .btn-primary, .btn-launch {
+            background-color: var(--accent-color); color: var(--text-on-dark);
+            font-family: 'Playfair Display', serif; font-size: 1.25rem; font-weight: 900;
+            padding: 0.85rem 1.5rem; border-radius: 0.5rem; text-transform: uppercase;
+            letter-spacing: 0.1em; transition: all 0.3s ease; text-decoration: none;
+            display: inline-block;
+            border: none;
+            cursor: pointer;
+        }
+        .btn-primary:hover, .btn-launch:hover { opacity: 0.9; transform: translateY(-2px); }
+        
+        /* Features Section */
+        .feature-card {
+            background-color: var(--card-color); color: var(--text-on-dark);
+            border-radius: 1.25rem; padding: 2rem;
+            border: 1px solid var(--border-color);
+            height: 100%;
+        }
+        .feature-card i { font-size: 2.5rem; color: var(--accent-color); margin-bottom: 1rem; }
+        
+        /* Footer */
+        footer {
+            background-color: var(--card-color);
+            border-top: 1px solid var(--border-color);
+            color: var(--text-on-dark);
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <header class="header-landing" style="background-color: var(--bg-dark);">
+        <nav class="main-nav max-w-5xl mx-auto p-4 flex justify-start md:justify-center gap-6 md:gap-10 overflow-x-auto">
+            <a href="index.html" class="active">Home</a>
+            <a href="features.html">Features</a>
+            <a href="about.html">About</a>
+            <a href="helplines.html">Helplines</a>
+            <a href="app.html">App</a>
+            <a href="login.html" id="nav-auth-link">Login</a>
+        </nav>
+    </header>
+
+    <main class="flex-grow">
+        <section class="hero-section text-center">
+            <div class="max-w-3xl mx-auto">
+                <h1 class="font-display text-4xl md:text-7xl">
+                    WHISTLE<span style="color: var(--text-red);">STOP</span>
+                </h1>
+                <h2 class="text-lg md:text-2xl font-bold uppercase tracking-widest mt-4 opacity-80">
+                    Your Personal Safety Net
+                </h2>
+                <p class="text-base md:text-lg mt-6 max-w-xl mx-auto" style="opacity: 0.9;">
+                    One tap to instantly alert your trusted contacts with your live location. Peace of mind is just a click away.
+                </p>
+                
+                </div>
+        </section>
+
+        <section class="py-16 md:py-24" style="background-color: var(--bg-cream);">
+            <div class="max-w-5xl mx-auto px-4">
+                <h2 class="font-display text-3xl md:text-5xl text-center mb-12">
+                    How It Works
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="text-center">
+                        <i class="fa-solid fa-users text-5xl" style="color: var(--text-red);"></i>
+                        <h3 class="font-display text-xl mt-4 mb-2">1. Add Contacts</h3>
+                        <p class="text-base" style="color: var(--text-secondary);">
+                            Log in and add trusted friends and family to your safety net.
+                        </p>
+                    </div>
+                    <div class="text-center">
+                        <i class="fa-solid fa-satellite-dish text-5xl" style="color: var(--text-red);"></i>
+                        <h3 class="font-display text-xl mt-4 mb-2">2. Press SOS</h3>
+                        <p class="text-base" style="color: var(--text-secondary);">
+                            In an emergency, press the single SOS button in the app.
+                        </p>
+                    </div>
+                    <div class="text-center">
+                        <i class="fa-solid fa-mobile-screen-button text-5xl" style="color: var(--text-red);"></i>
+                        <h3 class="font-display text-xl mt-4 mb-2">3. Get Help Fast</h3>
+                        <p class="text-base" style="color: var(--text-secondary);">
+                            Your contacts instantly receive an SMS, call, and WhatsApp message with your live location.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-16 md:py-24" style="background-color: var(--bg-dark);">
+            <div class="max-w-5xl mx-auto px-4">
+                <h2 class="font-display text-3xl md:text-5xl text-center mb-12" style="color: var(--text-cream);">
+                    More Than Just an SOS
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="feature-card">
+                        <i class="fa-solid fa-person-walking-arrow-right"></i>
+                        <h3 class="font-display text-xl mb-2">Discreet Escape</h3>
+                        <p style="opacity: 0.8;">
+                            Feel unsafe in a situation? Trigger a realistic fake phone call to get out of it safely.
+                        </p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fa-solid fa-microphone-lines"></i>
+                        <h3 class="font-display text-xl mb-2">Discreet Audio</h3>
+                        <p style="opacity: 0.8;">
+                            Discreetly record audio if you're in an unsafe situation. Your recordings are saved in the app.
+                        </p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fa-solid fa-phone-volume"></i>
+                        <h3 class="font-display text-xl mb-2">Helplines</h3>
+                        <p style="opacity: 0.8;">
+                            Quickly access a built-in list of national emergency numbers for police, fire, and more.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="w-full mt-auto py-8">
+        <div class="max-w-5xl mx-auto px-4 md:px-8 text-center">
+            <p class="text-base font-semibold mb-2">
+                WhistleStop Emergency Alert System
+            </p>
+            <p class="text-sm" style="opacity: 0.7;">
+                A Design Capstone Project by Abhibita, Pratirupa, and Sneha
+            </s:p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const token = localStorage.getItem('whistlestop_token');
+            const navAuthLink = document.getElementById('nav-auth-link');
+
+            if (token && navAuthLink) {
+                navAuthLink.textContent = 'Profile';
+                navAuthLink.href = '/profile.html';
+            }
+        });
+    </script>
+
+    </body>
+</html>
